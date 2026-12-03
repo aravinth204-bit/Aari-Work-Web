@@ -102,41 +102,6 @@ export const gallery: GalleryItem[] = [
     title: "Kundan & Mirror Work Blouse",
     desc: "Reflective mirror detailing bordered by hand-set kundan crystals on rich raw silk fabric.",
   },
-  {
-    id: "g5",
-    src: "/images/gallery-cutwork-blouse.webp",
-    cat: "Cut Work & Patch Work",
-    title: "Contemporary Cutwork Designer Back",
-    desc: "Laser-sharp hand cutout borders framed with delicate metallic outline needlework.",
-  },
-  {
-    id: "g6",
-    src: "/images/gallery-bridal-parrot.webp",
-    cat: "Aari Work",
-    title: "Twin Parrot Motif Bridal Blouse",
-    desc: "Heritage twin parrot motif embellished with sugar beads, cut dana and French knots.",
-  },
-  {
-    id: "g7",
-    src: "/images/gallery-simple-kasu.webp",
-    cat: "Embroidery",
-    title: "Classic Kasu Mala Embroidery Work",
-    desc: "Traditional coin-embossed border stitching tailored for elegant muhurtham celebrations.",
-  },
-  {
-    id: "g8",
-    src: "/images/gallery-heavy-wedding.webp",
-    cat: "Zardosi Work",
-    title: "Full Heavy Bridal Designer Blouse",
-    desc: "Elbow-to-wrist complete coverage with pure micro-zari, dabka, pearl and stone inlay.",
-  },
-  {
-    id: "g9",
-    src: "/images/gallery-minimal-neck.webp",
-    cat: "Embroidery",
-    title: "Minimal Floral Vine Neckline",
-    desc: "Subtle yet breathtaking handcrafted vine border design crafted for party wear sarees.",
-  },
 ];
 
 export const processSteps = [
