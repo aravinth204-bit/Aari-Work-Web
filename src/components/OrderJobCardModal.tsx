@@ -4,7 +4,7 @@ import { useRef } from "react";
 import Image from "next/image";
 import { Printer, X, Download, Scissors, CheckSquare } from "lucide-react";
 import { site } from "@/lib/site";
-import type { EnquiryRecord } from "@/app/admin/page";
+import type { EnquiryRecord } from "@/components/admin/types";
 
 interface OrderJobCardModalProps {
   order: EnquiryRecord;

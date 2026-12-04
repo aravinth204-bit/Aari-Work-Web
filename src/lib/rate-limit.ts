@@ -1,58 +1,118 @@
-// In-memory sliding-window / token bucket rate limiter for API routes
-interface RateLimitRecord {
+import { sql } from "drizzle-orm";
+import { db, isDbConfigured } from "@/db";
+import { rateLimits } from "@/db/schema";
+
+/**
+ * Fixed-window rate limiter.
+ *
+ * Counters live in Postgres (`rate_limits`) so every serverless instance
+ * shares them; an in-memory Map is used only when the database is not
+ * configured or not reachable (local development).
+ */
+
+export interface RateLimitResult {
+  success: boolean;
+  remaining: number;
+  resetInSec: number;
+}
+
+interface MemoryRecord {
   count: number;
   resetAt: number;
 }
 
-const rateLimitStore = new Map<string, RateLimitRecord>();
+const memoryStore = new Map<string, MemoryRecord>();
 
-// Clean up stale entries every 5 minutes to avoid memory leak
-if (typeof setInterval !== "undefined") {
-  setInterval(() => {
-    const now = Date.now();
-    for (const [key, record] of rateLimitStore.entries()) {
-      if (now > record.resetAt) {
-        rateLimitStore.delete(key);
-      }
+function checkInMemory(key: string, limit: number, windowMs: number): RateLimitResult {
+  const now = Date.now();
+
+  // Drop expired entries so the map cannot grow without bound.
+  if (memoryStore.size > 1000) {
+    for (const [k, record] of memoryStore) {
+      if (now > record.resetAt) memoryStore.delete(k);
     }
-  }, 5 * 60 * 1000);
+  }
+
+  let record = memoryStore.get(key);
+  if (!record || now > record.resetAt) {
+    record = { count: 0, resetAt: now + windowMs };
+    memoryStore.set(key, record);
+  }
+  record.count += 1;
+
+  return toResult(record.count, record.resetAt, limit);
 }
 
-/**
- * Check if a client IP has exceeded the allowed request limit.
- * @param ip - Client identifier (IP address)
- * @param limit - Maximum requests allowed within the window
- * @param windowMs - Time window in milliseconds
- */
-export function checkRateLimit(
-  ip: string,
-  limit: number = 5,
-  windowMs: number = 10 * 60 * 1000 // default: 10 minutes
-): { success: boolean; remaining: number; resetInSec: number } {
-  const now = Date.now();
-  const record = rateLimitStore.get(ip);
-
-  if (!record || now > record.resetAt) {
-    rateLimitStore.set(ip, {
-      count: 1,
-      resetAt: now + windowMs,
-    });
-    return { success: true, remaining: limit - 1, resetInSec: Math.ceil(windowMs / 1000) };
-  }
-
-  if (record.count >= limit) {
-    return {
-      success: false,
-      remaining: 0,
-      resetInSec: Math.ceil((record.resetAt - now) / 1000),
-    };
-  }
-
-  record.count += 1;
+function toResult(count: number, resetAt: number, limit: number): RateLimitResult {
   return {
-    success: true,
-    remaining: limit - record.count,
-    resetInSec: Math.ceil((record.resetAt - now) / 1000),
+    success: count <= limit,
+    remaining: Math.max(0, limit - count),
+    resetInSec: Math.max(1, Math.ceil((resetAt - Date.now()) / 1000)),
   };
 }
 
+async function checkInDatabase(
+  key: string,
+  limit: number,
+  windowMs: number,
+): Promise<RateLimitResult> {
+  const windowSeconds = Math.ceil(windowMs / 1000);
+
+  // One atomic statement: start a new window if the old one expired,
+  // otherwise increment the existing counter.
+  const [row] = await db
+    .insert(rateLimits)
+    .values({
+      key,
+      count: 1,
+      resetAt: sql`now() + make_interval(secs => ${windowSeconds})`,
+    })
+    .onConflictDoUpdate({
+      target: rateLimits.key,
+      set: {
+        count: sql`case when ${rateLimits.resetAt} <= now() then 1 else ${rateLimits.count} + 1 end`,
+        resetAt: sql`case when ${rateLimits.resetAt} <= now() then excluded.reset_at else ${rateLimits.resetAt} end`,
+      },
+    })
+    .returning({ count: rateLimits.count, resetAt: rateLimits.resetAt });
+
+  // Occasionally clear out expired windows.
+  if (Math.random() < 0.02) {
+    db.delete(rateLimits)
+      .where(sql`${rateLimits.resetAt} < now()`)
+      .catch((error) => console.error("rate limit cleanup failed", error));
+  }
+
+  return toResult(row.count, row.resetAt.getTime(), limit);
+}
+
+/**
+ * Counts one request for `key` and reports whether it is within `limit`
+ * requests per `windowMs`.
+ */
+export async function checkRateLimit(
+  key: string,
+  limit: number = 5,
+  windowMs: number = 10 * 60 * 1000,
+): Promise<RateLimitResult> {
+  if (isDbConfigured) {
+    try {
+      return await checkInDatabase(key, limit, windowMs);
+    } catch (error) {
+      console.error("rate limit store unavailable, using memory", error);
+    }
+  }
+  return checkInMemory(key, limit, windowMs);
+}
+
+/**
+ * The caller's IP. Hosting platforms such as Vercel set x-real-ip /
+ * x-forwarded-for themselves, so the first value is the real client.
+ */
+export function getClientIp(request: Request): string {
+  return (
+    request.headers.get("x-real-ip")?.trim() ||
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    "unknown"
+  );
+}

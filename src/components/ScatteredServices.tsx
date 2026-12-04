@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import ServiceIcon from "@/components/ServiceIcon";
 import { services } from "@/lib/site";
+import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
 
 // Initial scattered positions & rotations for Desktop
 const SCATTER_PRESETS = [
@@ -18,15 +19,9 @@ export default function ScatteredServices() {
   const mobileSectionRef = useRef<HTMLDivElement>(null);
   const desktopSectionRef = useRef<HTMLDivElement>(null);
   const [scrollProgress, setScrollProgress] = useState(0);
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const prefersReducedMotion = usePrefersReducedMotion();
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (mq.matches) {
-      setPrefersReducedMotion(true);
-    }
-
     const handleScroll = () => {
       // Pick active section based on current viewport width
       const isMobile = window.innerWidth < 640;

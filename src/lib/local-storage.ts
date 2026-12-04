@@ -31,6 +31,13 @@ export interface StoredGalleryItem {
   createdAt: string;
 }
 
+/**
+ * The JSON files below are a development convenience only. In production a
+ * database failure must surface as an error instead of "saving" to a
+ * filesystem that is read-only or wiped between serverless invocations.
+ */
+export const localFallbackEnabled = process.env.NODE_ENV !== "production";
+
 const dataDir = path.join(process.cwd(), ".data");
 const storageFile = path.join(dataDir, "enquiries.json");
 const galleryFile = path.join(dataDir, "gallery.json");
@@ -112,11 +119,7 @@ export function saveLocalEnquiry(
     createdAt: new Date().toISOString(),
   };
   all.unshift(newRecord);
-  try {
-    fs.writeFileSync(storageFile, JSON.stringify(all, null, 2), "utf8");
-  } catch (err) {
-    console.error("Local storage write error:", err);
-  }
+  fs.writeFileSync(storageFile, JSON.stringify(all, null, 2), "utf8");
   return newRecord;
 }
 
@@ -201,4 +204,30 @@ export function deleteLocalGalleryItem(id: string): boolean {
     console.error("Gallery delete error:", err);
     return false;
   }
+}
+
+// --- Local Gallery Pins (development fallback for the gallery_pins table) ---
+const pinsFile = path.join(dataDir, "gallery-pins.json");
+
+export interface StoredPin {
+  itemId: string;
+  pinnedAt: string;
+}
+
+export function getLocalPins(): StoredPin[] {
+  try {
+    if (!fs.existsSync(pinsFile)) return [];
+    return JSON.parse(fs.readFileSync(pinsFile, "utf8"));
+  } catch {
+    return [];
+  }
+}
+
+export function setLocalPin(itemId: string, pinned: boolean): void {
+  const others = getLocalPins().filter((pin) => pin.itemId !== itemId);
+  const next = pinned
+    ? [{ itemId, pinnedAt: new Date().toISOString() }, ...others]
+    : others;
+  if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
+  fs.writeFileSync(pinsFile, JSON.stringify(next, null, 2), "utf8");
 }
