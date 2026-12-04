@@ -16,7 +16,7 @@ import {
   Scissors,
   Save
 } from "lucide-react";
-import type { EnquiryRecord } from "@/app/admin/page";
+import type { EnquiryRecord } from "@/components/admin/types";
 import { parseMeasurements, formatMeasurementsToText, type BlouseMeasurements } from "@/lib/measurements";
 
 interface OrderDetailDrawerProps {

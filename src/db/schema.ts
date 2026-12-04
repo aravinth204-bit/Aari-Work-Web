@@ -37,3 +37,17 @@ export const galleryImages = pgTable("gallery_images", {
 
 export type GalleryImageRecord = typeof galleryImages.$inferSelect;
 export type NewGalleryImageRecord = typeof galleryImages.$inferInsert;
+
+// Shared rate-limit counters, so every serverless instance sees the same count.
+export const rateLimits = pgTable("rate_limits", {
+  key: varchar("key", { length: 200 }).primaryKey(),
+  count: integer("count").notNull().default(0),
+  resetAt: timestamp("reset_at", { withTimezone: true }).notNull(),
+});
+
+// Featured gallery items, shown first on the public site. Keyed by the item
+// id the gallery API returns ("db-12", "local-…" or a built-in id like "g1").
+export const galleryPins = pgTable("gallery_pins", {
+  itemId: varchar("item_id", { length: 100 }).primaryKey(),
+  pinnedAt: timestamp("pinned_at", { withTimezone: true }).notNull().defaultNow(),
+});

@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
+import { useMounted } from "@/lib/use-mounted";
+import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
 
 const ATELIER_WORDS = [
   "Handcrafted Silk",
@@ -12,7 +14,8 @@ const ATELIER_WORDS = [
 
 export default function LuxuryPreloader() {
   const pathname = usePathname();
-  const [mounted, setMounted] = useState(false);
+  const mounted = useMounted();
+  const prefersReduced = usePrefersReducedMotion();
   const [count, setCount] = useState(0);
   const [wordIndex, setWordIndex] = useState(0);
   const [isDone, setIsDone] = useState(false);
@@ -21,21 +24,11 @@ export default function LuxuryPreloader() {
   // If user is accessing the admin portal, bypass preloader completely
   const isAdmin = pathname?.startsWith("/admin");
 
+  // Admin portal and reduced-motion visitors skip the intro entirely.
+  const skipIntro = Boolean(isAdmin) || prefersReduced;
+
   useEffect(() => {
-    setMounted(true);
-
-    if (isAdmin) {
-      setIsDone(true);
-      setIsHidden(true);
-      document.documentElement.classList.add("hero-go");
-      return;
-    }
-
-    // Only skip if user prefers reduced motion (allows preloader to show on page refresh)
-    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReduced) {
-      setIsDone(true);
-      setIsHidden(true);
+    if (skipIntro) {
       document.documentElement.classList.add("hero-go");
       return;
     }
@@ -87,9 +80,9 @@ export default function LuxuryPreloader() {
       cancelAnimationFrame(rafId);
       document.body.style.overflow = "";
     };
-  }, []);
+  }, [skipIntro]);
 
-  if (!mounted || isHidden || isAdmin) return null;
+  if (!mounted || isHidden || skipIntro) return null;
 
   return (
     <div
@@ -122,7 +115,7 @@ export default function LuxuryPreloader() {
             key={wordIndex}
             className="font-serif-display text-2xl sm:text-4xl md:text-5xl italic text-white tracking-wide transition-all duration-500 transform animate-fadeIn drop-shadow-md"
           >
-            "{ATELIER_WORDS[wordIndex]}"
+            &ldquo;{ATELIER_WORDS[wordIndex]}&rdquo;
           </h2>
         </div>
       </div>

@@ -16,7 +16,7 @@ import {
   TrendingUp,
   ShoppingBag
 } from "lucide-react";
-import type { EnquiryRecord } from "@/app/admin/page";
+import type { EnquiryRecord } from "@/components/admin/types";
 
 interface CustomerProfile {
   mobile: string;
@@ -201,7 +201,7 @@ export default function CustomerDetailDrawer({
                     </p>
                     {ord.message && (
                       <p className="text-xs text-[#3A2025]/70 italic line-clamp-1">
-                        "{ord.message}"
+                        &ldquo;{ord.message}&rdquo;
                       </p>
                     )}
                   </div>

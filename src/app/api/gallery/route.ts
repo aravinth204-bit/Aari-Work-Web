@@ -1,11 +1,14 @@
 import { NextResponse } from "next/server";
 import { db, isDbConfigured } from "@/db";
-import { galleryImages } from "@/db/schema";
+import { galleryImages, galleryPins } from "@/db/schema";
 import { gallery } from "@/lib/site";
 import { desc, eq } from "drizzle-orm";
 import { requireAdmin } from "@/lib/admin-auth";
 import {
   getLocalGallery,
+  getLocalPins,
+  localFallbackEnabled,
+  setLocalPin,
   saveLocalGalleryItem,
   updateLocalGalleryItem,
   deleteLocalGalleryItem,
@@ -52,10 +55,35 @@ function normalizeImageUrl(raw: string): string | null {
   return url.toString();
 }
 
+function databaseUnavailable() {
+  return NextResponse.json(
+    { error: "Database is unreachable. Nothing was saved; please try again." },
+    { status: 503 },
+  );
+}
+
+// Ids the gallery API hands out: "db-12", "local-1700000000000" or a built-in id.
+const ITEM_ID_PATTERN = /^(db-\d{1,12}|local-\d{1,20}|[a-z0-9_-]{1,40})$/i;
+
+/** Pinned items first (most recently pinned on top), then everything else. */
+function applyPins<T extends { id: string }>(items: T[], pinnedIds: string[]) {
+  const rank = new Map(pinnedIds.map((id, index) => [id, index]));
+  const withFlag = items.map((item) => ({ ...item, isPinned: rank.has(item.id) }));
+  return [
+    ...withFlag
+      .filter((item) => item.isPinned)
+      .sort((a, b) => rank.get(a.id)! - rank.get(b.id)!),
+    ...withFlag.filter((item) => !item.isPinned),
+  ];
+}
+
 export async function GET() {
   if (isDbConfigured) {
     try {
-      const dbRows = await db.select().from(galleryImages).orderBy(desc(galleryImages.createdAt));
+      const [dbRows, pins] = await Promise.all([
+        db.select().from(galleryImages).orderBy(desc(galleryImages.createdAt)),
+        db.select().from(galleryPins).orderBy(desc(galleryPins.pinnedAt)),
+      ]);
       const formattedDbItems = dbRows.map((r) => ({
         id: `db-${r.id}`,
         src: r.imageUrl,
@@ -65,15 +93,18 @@ export async function GET() {
         price: r.price || "",
         tags: r.tags || "",
       }));
-      return NextResponse.json({ items: [...formattedDbItems, ...gallery] });
+      return NextResponse.json({
+        items: applyPins([...formattedDbItems, ...gallery], pins.map((p) => p.itemId)),
+      });
     } catch (err) {
       console.warn("Gallery GET database offline, falling back to local storage:", err);
-      // Fallback to local storage gracefully so app never breaks
+      // Fallback to local storage gracefully so the public site never breaks
     }
   }
 
   const localItems = getLocalGallery();
-  return NextResponse.json({ items: [...localItems, ...gallery] });
+  const localPins = getLocalPins().map((p) => p.itemId);
+  return NextResponse.json({ items: applyPins([...localItems, ...gallery], localPins) });
 }
 
 export async function POST(request: Request) {
@@ -128,12 +159,14 @@ export async function POST(request: Request) {
           },
         });
       } catch (dbErr) {
-        console.warn("DB insert failed, saving to local gallery storage instead:", dbErr);
-        // Fallback to local storage below so client never gets an error
+        console.error("Gallery DB insert failed:", dbErr);
+        if (!localFallbackEnabled) return databaseUnavailable();
       }
     }
 
-    // Local file fallback
+    if (!localFallbackEnabled) return databaseUnavailable();
+
+    // Local file fallback (development only)
     const saved = saveLocalGalleryItem({
       src: safeImageUrl,
       cat: String(category || "Bridal").slice(0, 80),
@@ -157,10 +190,38 @@ export async function PATCH(request: Request) {
 
   try {
     const body = await request.json();
-    const { id, title, category, description, price, tags } = body;
+    const { title, category, description, price, tags } = body;
+    const id = typeof body.id === "string" ? body.id : "";
 
     if (!id) {
       return NextResponse.json({ error: "Missing image id" }, { status: 400 });
+    }
+
+    // Pin / unpin. Works for every item, including built-in showcase images.
+    if (typeof body.pinned === "boolean") {
+      if (!ITEM_ID_PATTERN.test(id)) {
+        return NextResponse.json({ error: "Invalid image id" }, { status: 400 });
+      }
+      if (isDbConfigured) {
+        try {
+          if (body.pinned) {
+            await db
+              .insert(galleryPins)
+              .values({ itemId: id })
+              .onConflictDoUpdate({ target: galleryPins.itemId, set: { pinnedAt: new Date() } });
+          } else {
+            await db.delete(galleryPins).where(eq(galleryPins.itemId, id));
+          }
+          return NextResponse.json({ ok: true, id, pinned: body.pinned });
+        } catch (err) {
+          console.error("Gallery pin update failed:", err);
+          if (!localFallbackEnabled) return databaseUnavailable();
+        }
+      } else if (!localFallbackEnabled) {
+        return databaseUnavailable();
+      }
+      setLocalPin(id, body.pinned);
+      return NextResponse.json({ ok: true, id, pinned: body.pinned });
     }
 
     if (id.startsWith("db-") && isDbConfigured) {
@@ -196,11 +257,12 @@ export async function PATCH(request: Request) {
           }
         }
       } catch (err) {
-        console.warn("DB update failed, attempting local fallback:", err);
+        console.error("Gallery DB update failed:", err);
+        if (!localFallbackEnabled) return databaseUnavailable();
       }
     }
 
-    // Local storage fallback
+    // Local storage fallback (development only)
     const ok = updateLocalGalleryItem(id, {
       ...(title !== undefined && { title: String(title).slice(0, 200) }),
       ...(category !== undefined && { cat: String(category).slice(0, 80) }),
@@ -245,11 +307,13 @@ export async function DELETE(request: Request) {
           if (image) {
             await deleteStoredCloudinaryImage(image.imageUrl);
             await db.delete(galleryImages).where(eq(galleryImages.id, dbId));
+            await db.delete(galleryPins).where(eq(galleryPins.itemId, id));
             return NextResponse.json({ ok: true });
           }
         }
       } catch (err) {
-        console.warn("DB delete failed, trying local delete:", err);
+        console.error("Gallery DB delete failed:", err);
+        if (!localFallbackEnabled) return databaseUnavailable();
       }
     }
 
@@ -257,10 +321,14 @@ export async function DELETE(request: Request) {
     if (localImage) {
       await deleteStoredCloudinaryImage(localImage.src);
       deleteLocalGalleryItem(id);
+      setLocalPin(id, false);
       return NextResponse.json({ ok: true });
     }
 
-    return NextResponse.json({ ok: true });
+    return NextResponse.json(
+      { error: "Image not found. Built-in showcase images cannot be deleted here." },
+      { status: 404 },
+    );
   } catch (err) {
     console.error("Gallery DELETE error", err);
     return NextResponse.json({ error: "Failed to delete image" }, { status: 500 });

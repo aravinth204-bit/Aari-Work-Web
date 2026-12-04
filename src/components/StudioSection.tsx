@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import SmartVideo from "@/components/SmartVideo";
 import { site } from "@/lib/site";
+import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
 
 const highlights = [
   "100% handmade aari & maggam work by Mithanya's team",
@@ -15,18 +16,9 @@ export default function StudioSection() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [videoInView, setVideoInView] = useState(false);
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const prefersReducedMotion = usePrefersReducedMotion();
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setPrefersReducedMotion(mediaQuery.matches);
-
-    const handleMediaChange = (e: MediaQueryListEvent) => {
-      setPrefersReducedMotion(e.matches);
-    };
-    mediaQuery.addEventListener("change", handleMediaChange);
-
     // Track scroll progress inside this section
     const handleScroll = () => {
       if (!containerRef.current) return;
@@ -50,7 +42,6 @@ export default function StudioSection() {
 
     return () => {
       window.removeEventListener("scroll", handleScroll);
-      mediaQuery.removeEventListener("change", handleMediaChange);
     };
   }, []);
 

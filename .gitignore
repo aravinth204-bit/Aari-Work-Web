@@ -7,3 +7,7 @@ node_modules
 npm-debug.log*
 *.tsbuildinfo
 backup/
+
+# Local dev fallback data (contains customer details) and local uploads
+.data/
+public/uploads/

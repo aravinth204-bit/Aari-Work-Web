@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useSyncExternalStore } from "react";
 
 export type Locale = "en" | "ta";
 
@@ -103,19 +103,30 @@ const I18nContext = createContext<I18nContextType>({
   t: (k: string) => k,
 });
 
-export function I18nProvider({ children }: { children: React.ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>("en");
+const LOCALE_KEY = "aari_locale";
+const localeListeners = new Set<() => void>();
 
-  useEffect(() => {
-    const saved = localStorage.getItem("aari_locale") as Locale;
-    if (saved === "en" || saved === "ta") {
-      setLocaleState(saved);
-    }
-  }, []);
+function subscribeLocale(onChange: () => void) {
+  localeListeners.add(onChange);
+  window.addEventListener("storage", onChange); // other tabs
+  return () => {
+    localeListeners.delete(onChange);
+    window.removeEventListener("storage", onChange);
+  };
+}
+
+function readSavedLocale(): Locale {
+  const saved = localStorage.getItem(LOCALE_KEY);
+  return saved === "ta" ? "ta" : "en";
+}
+
+export function I18nProvider({ children }: { children: React.ReactNode }) {
+  // English on the server and during hydration, then the saved choice.
+  const locale = useSyncExternalStore(subscribeLocale, readSavedLocale, () => "en" as Locale);
 
   const setLocale = (l: Locale) => {
-    setLocaleState(l);
-    localStorage.setItem("aari_locale", l);
+    localStorage.setItem(LOCALE_KEY, l);
+    localeListeners.forEach((notify) => notify());
   };
 
   const t = (key: string): string => {
