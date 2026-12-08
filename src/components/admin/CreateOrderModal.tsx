@@ -71,23 +71,31 @@ export default function CreateOrderModal({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-[#FFFFFF] rounded-3xl w-full max-w-xl max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl ring-1 ring-[#D8C19A] space-y-5">
-        <div className="flex items-center justify-between pb-3 border-b border-[#D8C19A]/30">
-          <h3 className="font-serif-display text-xl font-bold text-[#3A2025]">
-            Create Walk-in / Direct Order
+    <div className="lux-backdrop fixed inset-0 z-50 bg-[#2A151A]/55 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+      {/* Phones: bottom sheet; larger screens: centred card */}
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Create walk-in order"
+        className="lux-card lux-modal w-full max-w-xl !rounded-b-none sm:!rounded-3xl max-h-[92dvh] overflow-y-auto overscroll-contain px-5 pt-4 sm:p-8 space-y-5"
+      >
+        <div aria-hidden="true" className="sm:hidden mx-auto h-1.5 w-10 rounded-full bg-[#D8C19A]/70" />
+        <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#D8C19A]/30">
+          <h3 className="font-serif-display text-lg sm:text-xl font-bold text-[#3A2025]">
+            New Walk-in Order
           </h3>
           <button
             onClick={onClose}
-            className="text-lg text-[#7E5C30] hover:text-[#3A2025]"
+            aria-label="Close"
+            className="w-10 h-10 shrink-0 flex items-center justify-center rounded-xl text-lg text-[#7E5C30] hover:text-[#3A2025] hover:bg-[#F8F3EC]"
           >
             ✕
           </button>
         </div>
 
         <form onSubmit={handleCreateDirectOrder} className="space-y-4 text-xs">
-          <div className="grid sm:grid-cols-2 gap-4">
-            <div>
+          <div className="grid grid-cols-2 gap-3 sm:gap-4">
+            <div className="col-span-2 sm:col-span-1">
               <label className="block font-bold text-[#3A2025] mb-1">Bride / Customer Name *</label>
               <input
                 type="text"
@@ -95,28 +103,30 @@ export default function CreateOrderModal({
                 value={newOrderData.name}
                 onChange={(e) => setNewOrderData({ ...newOrderData, name: e.target.value })}
                 placeholder="e.g. Priyadharshini"
-                className="w-full px-3 py-2 rounded-xl border border-[#D8C19A] bg-white font-medium"
+                className="lux-input px-3.5 py-2.5 font-medium"
               />
             </div>
 
-            <div>
+            <div className="col-span-2 sm:col-span-1">
               <label className="block font-bold text-[#3A2025] mb-1">Mobile Number *</label>
               <input
-                type="text"
+                type="tel"
+                inputMode="tel"
+                autoComplete="off"
                 required
                 value={newOrderData.mobile}
                 onChange={(e) => setNewOrderData({ ...newOrderData, mobile: e.target.value })}
                 placeholder="+91 98765 43210"
-                className="w-full px-3 py-2 rounded-xl border border-[#D8C19A] bg-white font-mono"
+                className="lux-input px-3.5 py-2.5 font-mono"
               />
             </div>
 
-            <div>
+            <div className="col-span-2 sm:col-span-1">
               <label className="block font-bold text-[#3A2025] mb-1">Work Type</label>
               <select
                 value={newOrderData.workType}
                 onChange={(e) => setNewOrderData({ ...newOrderData, workType: e.target.value })}
-                className="w-full px-3 py-2 rounded-xl border border-[#D8C19A] bg-white"
+                className="lux-input px-3.5 py-2.5"
               >
                 <option value="Bridal Aari Blouse">Bridal Aari Blouse</option>
                 <option value="Maggam Work Saree">Maggam Work Saree</option>
@@ -126,13 +136,13 @@ export default function CreateOrderModal({
               </select>
             </div>
 
-            <div>
+            <div className="col-span-2 sm:col-span-1">
               <label className="block font-bold text-[#3A2025] mb-1">City / Location</label>
               <input
                 type="text"
                 value={newOrderData.city}
                 onChange={(e) => setNewOrderData({ ...newOrderData, city: e.target.value })}
-                className="w-full px-3 py-2 rounded-xl border border-[#D8C19A] bg-white"
+                className="lux-input px-3.5 py-2.5"
               />
             </div>
 
@@ -142,7 +152,7 @@ export default function CreateOrderModal({
                 type="date"
                 value={newOrderData.deliveryDate}
                 onChange={(e) => setNewOrderData({ ...newOrderData, deliveryDate: e.target.value })}
-                className="w-full px-3 py-2 rounded-xl border border-red-300 bg-red-50/20 font-bold"
+                className="lux-input px-3.5 py-2.5 font-bold !border-red-300 !bg-red-50/40"
               />
             </div>
 
@@ -152,7 +162,7 @@ export default function CreateOrderModal({
                 type="date"
                 value={newOrderData.functionDate}
                 onChange={(e) => setNewOrderData({ ...newOrderData, functionDate: e.target.value })}
-                className="w-full px-3 py-2 rounded-xl border border-[#D8C19A] bg-white"
+                className="lux-input px-3.5 py-2.5"
               />
             </div>
 
@@ -160,10 +170,12 @@ export default function CreateOrderModal({
               <label className="block font-bold text-[#3A2025] mb-1">Total Order Price (₹)</label>
               <input
                 type="number"
+                inputMode="numeric"
+                min={0}
                 value={newOrderData.orderAmount || ""}
                 onChange={(e) => setNewOrderData({ ...newOrderData, orderAmount: Number(e.target.value) })}
                 placeholder="e.g. 6500"
-                className="w-full px-3 py-2 rounded-xl border border-[#D8C19A] bg-white font-mono font-bold"
+                className="lux-input px-3.5 py-2.5 font-mono font-bold"
               />
             </div>
 
@@ -171,10 +183,12 @@ export default function CreateOrderModal({
               <label className="block font-bold text-[#0F7A6C] mb-1">Advance Received (₹)</label>
               <input
                 type="number"
+                inputMode="numeric"
+                min={0}
                 value={newOrderData.advanceAmount || ""}
                 onChange={(e) => setNewOrderData({ ...newOrderData, advanceAmount: Number(e.target.value) })}
                 placeholder="e.g. 2000"
-                className="w-full px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50/30 font-mono font-bold text-[#0F7A6C]"
+                className="lux-input px-3.5 py-2.5 font-mono font-bold !text-[#0F7A6C] !border-emerald-300 !bg-emerald-50/40"
               />
             </div>
           </div>
@@ -186,22 +200,26 @@ export default function CreateOrderModal({
               value={newOrderData.measurements}
               onChange={(e) => setNewOrderData({ ...newOrderData, measurements: e.target.value })}
               placeholder="Front neck, back deep neck, sleeve length, chest, waist..."
-              className="w-full px-3 py-2 rounded-xl border border-[#D8C19A] bg-white text-xs"
+              className="lux-input px-3.5 py-2.5 text-xs"
             />
           </div>
 
-          <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[#D8C19A]/30">
+          {/* Actions stay in reach at the bottom of the sheet on phones */}
+          <div
+            className="sticky bottom-0 -mx-5 px-5 sm:mx-0 sm:px-0 bg-white/95 backdrop-blur-md sm:bg-transparent sm:backdrop-blur-none flex items-center justify-end gap-2.5 pt-3 border-t border-[#D8C19A]/30"
+            style={{ paddingBottom: "max(1rem, env(safe-area-inset-bottom))" }}
+          >
             <button
               type="button"
               onClick={onClose}
-              className="btn-atelier-subtle"
+              className="btn-atelier-subtle min-h-11 flex-1 sm:flex-none"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={creatingOrder}
-              className="btn-atelier-primary disabled:opacity-50"
+              className="btn-atelier-primary min-h-11 flex-[2] sm:flex-none disabled:opacity-50"
             >
               <Plus className="w-4 h-4 text-[#D8C19A]" />
               <span>{creatingOrder ? "Creating..." : "Save & Create Order"}</span>

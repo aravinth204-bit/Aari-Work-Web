@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { db, isDbConfigured } from "@/db";
 import { galleryImages, galleryPins } from "@/db/schema";
-import { gallery } from "@/lib/site";
+import { gallery, normalizeCategory } from "@/lib/site";
 import { desc, eq } from "drizzle-orm";
 import { requireAdmin } from "@/lib/admin-auth";
 import {
@@ -66,9 +66,13 @@ function databaseUnavailable() {
 const ITEM_ID_PATTERN = /^(db-\d{1,12}|local-\d{1,20}|[a-z0-9_-]{1,40})$/i;
 
 /** Pinned items first (most recently pinned on top), then everything else. */
-function applyPins<T extends { id: string }>(items: T[], pinnedIds: string[]) {
+function applyPins<T extends { id: string; cat: string }>(items: T[], pinnedIds: string[]) {
   const rank = new Map(pinnedIds.map((id, index) => [id, index]));
-  const withFlag = items.map((item) => ({ ...item, isPinned: rank.has(item.id) }));
+  const withFlag = items.map((item) => ({
+    ...item,
+    cat: normalizeCategory(item.cat),
+    isPinned: rank.has(item.id),
+  }));
   return [
     ...withFlag
       .filter((item) => item.isPinned)
@@ -138,7 +142,7 @@ export async function POST(request: Request) {
           .insert(galleryImages)
           .values({
             title: String(title).slice(0, 200),
-            category: String(category || "Bridal").slice(0, 80),
+            category: normalizeCategory(String(category ?? "")),
             imageUrl: safeImageUrl,
             description: description ? String(description).slice(0, 1000) : null,
             price: price ? String(price).slice(0, 60) : null,
@@ -169,7 +173,7 @@ export async function POST(request: Request) {
     // Local file fallback (development only)
     const saved = saveLocalGalleryItem({
       src: safeImageUrl,
-      cat: String(category || "Bridal").slice(0, 80),
+      cat: normalizeCategory(String(category ?? "")),
       title: String(title).slice(0, 200),
       desc: description ? String(description).slice(0, 1000) : "",
       price: price ? String(price).slice(0, 60) : "",
@@ -230,7 +234,7 @@ export async function PATCH(request: Request) {
         if (Number.isSafeInteger(dbId) && dbId > 0) {
           const updates: Record<string, any> = {};
           if (title !== undefined) updates.title = String(title).slice(0, 200);
-          if (category !== undefined) updates.category = String(category).slice(0, 80);
+          if (category !== undefined) updates.category = normalizeCategory(String(category));
           if (description !== undefined) updates.description = String(description).slice(0, 1000);
           if (price !== undefined) updates.price = String(price).slice(0, 60);
           if (tags !== undefined) updates.tags = String(tags).slice(0, 255);
@@ -265,7 +269,7 @@ export async function PATCH(request: Request) {
     // Local storage fallback (development only)
     const ok = updateLocalGalleryItem(id, {
       ...(title !== undefined && { title: String(title).slice(0, 200) }),
-      ...(category !== undefined && { cat: String(category).slice(0, 80) }),
+      ...(category !== undefined && { cat: normalizeCategory(String(category)) }),
       ...(description !== undefined && { desc: String(description).slice(0, 1000) }),
       ...(price !== undefined && { price: String(price).slice(0, 60) }),
       ...(tags !== undefined && { tags: String(tags).slice(0, 255) }),

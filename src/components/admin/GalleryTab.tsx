@@ -8,7 +8,7 @@ import { GALLERY_CATEGORIES, type GalleryItem } from "./types";
 
 const EMPTY_IMAGE = {
   title: "",
-  category: "Bridal Aari",
+  category: "Aari Work",
   imageUrl: "",
   description: "",
   price: "",
@@ -225,10 +225,10 @@ export default function GalleryTab({
   }
 
   return (
-    <div className="space-y-8 max-w-7xl mx-auto">
+    <div className="space-y-5 sm:space-y-8 max-w-7xl mx-auto">
       {/* Image Upload & Create Form */}
-      <div className="bg-[#FFFFFF] rounded-3xl p-6 sm:p-8 ring-1 ring-[#D8C19A]/60 shadow-sm border border-[#D8C19A]/30">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-6 border-b border-[#D8C19A]/30">
+      <div className="lux-card p-4 sm:p-8">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 sm:pb-6 border-b border-[#D8C19A]/30">
           <div>
             <h3 className="font-serif-display text-xl font-bold text-[#3A2025]">
               Upload Masterpiece to Website
@@ -242,14 +242,14 @@ export default function GalleryTab({
           </span>
         </div>
 
-        <form onSubmit={handleAddImage} className="mt-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <form onSubmit={handleAddImage} className="mt-5 sm:mt-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
           <div className="sm:col-span-2 lg:col-span-1">
             <label className="block text-xs font-bold text-[#3A2025] mb-2 uppercase tracking-wider">
               1. Upload Photo
             </label>
             <div
               onClick={() => fileInputRef.current?.click()}
-              className="border-2 border-dashed border-[#D8C19A] hover:border-[#B08A57] rounded-2xl p-6 text-center cursor-pointer bg-[#F8F3EC]/30 hover:bg-[#F8F3EC]/70 transition-all flex flex-col items-center justify-center min-h-[140px]"
+              className="lux-press border-2 border-dashed border-[#D8C19A] hover:border-[#B08A57] rounded-2xl p-6 text-center cursor-pointer bg-gradient-to-br from-white/80 to-[#F4E8D7]/50 hover:from-white hover:to-[#F4E8D7] transition-all flex flex-col items-center justify-center min-h-[140px]"
             >
               <input
                 ref={fileInputRef}
@@ -263,13 +263,15 @@ export default function GalleryTab({
                   ⏳ Uploading to Cloudinary...
                 </p>
               ) : newImage.imageUrl ? (
-                <div className="relative w-20 h-20 rounded-xl overflow-hidden ring-1 ring-[#B08A57]">
+                <div className="relative w-24 h-24 rounded-2xl overflow-hidden ring-2 ring-[#B08A57] shadow-[0_10px_24px_-10px_rgba(176,138,87,0.7)]">
                   <Image src={newImage.imageUrl} alt="preview" fill className="object-cover" />
                 </div>
               ) : (
                 <>
-                  <UploadCloud className="w-8 h-8 text-[#B08A57] mb-2" />
-                  <span className="text-xs font-bold text-[#6B2638]">Click to Choose Photo</span>
+                  <span className="mb-2 w-12 h-12 rounded-2xl bg-white ring-1 ring-[#D8C19A] shadow-[0_8px_18px_-8px_rgba(176,138,87,0.6)] flex items-center justify-center">
+                    <UploadCloud className="w-6 h-6 text-[#B08A57]" />
+                  </span>
+                  <span className="text-xs font-bold text-[#6B2638]">Tap to choose photo</span>
                   <span className="text-[10px] text-[#7E5C30] mt-0.5">JPEG, PNG, WebP up to 10MB</span>
                 </>
               )}
@@ -285,7 +287,7 @@ export default function GalleryTab({
                 onChange={(e) => setNewImage({ ...newImage, title: e.target.value })}
                 placeholder="e.g. Royal Peacock Bridal Blouse"
                 required
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#D8C19A] text-xs bg-white focus:outline-none focus:ring-1 focus:ring-[#B08A57]"
+                className="lux-input px-3.5 py-2.5 text-xs"
               />
             </div>
             <div>
@@ -293,7 +295,7 @@ export default function GalleryTab({
               <select
                 value={newImage.category}
                 onChange={(e) => setNewImage({ ...newImage, category: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#D8C19A] text-xs bg-white focus:outline-none focus:ring-1 focus:ring-[#B08A57]"
+                className="lux-input px-3.5 py-2.5 text-xs"
               >
                 {GALLERY_CATEGORIES.map((cat) => (
                   <option key={cat} value={cat}>{cat}</option>
@@ -310,7 +312,7 @@ export default function GalleryTab({
                 value={newImage.price}
                 onChange={(e) => setNewImage({ ...newImage, price: e.target.value })}
                 placeholder="e.g. ₹4,500"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#D8C19A] text-xs bg-white font-bold text-[#0F7A6C] focus:outline-none focus:ring-1 focus:ring-[#B08A57]"
+                className="lux-input px-3.5 py-2.5 text-xs font-bold !text-[#0F7A6C]"
               />
             </div>
             <div>
@@ -320,19 +322,19 @@ export default function GalleryTab({
                 value={newImage.description}
                 onChange={(e) => setNewImage({ ...newImage, description: e.target.value })}
                 placeholder="e.g. Antique zari, emerald stones on velvet"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#D8C19A] text-xs bg-white focus:outline-none focus:ring-1 focus:ring-[#B08A57]"
+                className="lux-input px-3.5 py-2.5 text-xs"
               />
             </div>
           </div>
 
-          <div className="sm:col-span-2 lg:col-span-3 flex items-center justify-between pt-2">
+          <div className="sm:col-span-2 lg:col-span-3 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2">
             {galleryMsg && (
               <p className="text-xs font-semibold text-[#6B2638]">{galleryMsg}</p>
             )}
             <button
               type="submit"
               disabled={addingImage || !newImage.imageUrl}
-              className="ml-auto btn-atelier-primary disabled:opacity-50"
+              className="sm:ml-auto btn-atelier-primary min-h-11 disabled:opacity-50"
             >
               <Sparkles className="w-4 h-4 text-[#D8C19A]" />
               <span>{addingImage ? "Publishing..." : "Publish to Live Gallery"}</span>
@@ -342,25 +344,29 @@ export default function GalleryTab({
       </div>
 
       {/* Gallery List & Edit Cards */}
-      <div className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+      {/* Two columns on phones so more work fits on one screen */}
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
         {items.map((item) => {
           const isPinned = Boolean(item.isPinned);
 
           return (
             <div
               key={item.id}
-              className={`bg-[#FFFFFF] rounded-3xl overflow-hidden ring-1 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group ${
-                isPinned ? "ring-2 ring-[#B08A57] bg-amber-50/10" : "ring-[#D8C19A]/60"
+              className={`lux-card lux-tilt overflow-hidden flex flex-col justify-between group min-w-0 ${
+                isPinned ? "lux-card-featured" : ""
               }`}
             >
-              <div className="relative aspect-square w-full bg-[#F8F3EC]">
+              <div className="relative aspect-square w-full bg-[#F8F3EC] overflow-hidden rounded-t-[1.45rem]">
                 <Image
                   src={item.src}
                   alt={item.title}
                   fill
-                  className="object-cover group-hover:scale-105 transition-transform duration-500"
+                  sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                  className="object-cover group-hover:scale-[1.06] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"
                 />
-                <span className="absolute top-3 left-3 bg-[#3A2025]/80 backdrop-blur-xs text-white text-[10px] font-bold px-2.5 py-1 rounded-full">
+                {/* Soft shade so the badges stay readable on bright photos */}
+                <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black/30" />
+                <span className="absolute top-2 left-2 sm:top-3 sm:left-3 max-w-[calc(100%-3.5rem)] truncate bg-[#3A2025]/80 backdrop-blur-xs text-white text-[9px] sm:text-[10px] font-bold px-2 sm:px-2.5 py-1 rounded-full">
                   {item.cat}
                 </span>
 
@@ -369,7 +375,7 @@ export default function GalleryTab({
                   type="button"
                   onClick={() => handleTogglePin(item)}
                   disabled={pinningId === item.id}
-                  className={`absolute top-3 right-3 p-2 rounded-xl backdrop-blur-xs shadow-xs transition-all cursor-pointer disabled:opacity-60 ${
+                  className={`absolute top-1.5 right-1.5 sm:top-3 sm:right-3 w-9 h-9 flex items-center justify-center rounded-xl backdrop-blur-xs shadow-xs transition-all cursor-pointer active:scale-90 disabled:opacity-60 ${
                     isPinned
                       ? "bg-[#B08A57] text-white ring-1 ring-white/50"
                       : "bg-[#3A2025]/70 text-white/80 hover:bg-[#3A2025] hover:text-white"
@@ -380,18 +386,18 @@ export default function GalleryTab({
                 </button>
 
                 {item.price && (
-                  <span className="absolute bottom-3 left-3 bg-[#0F7A6C] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full shadow-xs">
+                  <span className="absolute bottom-2 left-2 sm:bottom-3 sm:left-3 bg-[#0F7A6C] text-white text-[10px] sm:text-[11px] font-bold px-2 sm:px-2.5 py-0.5 rounded-full shadow-xs">
                     {item.price}
                   </span>
                 )}
                 {isPinned && (
-                  <span className="absolute bottom-3 right-3 bg-[#B08A57] text-white text-[9px] font-bold px-2 py-0.5 rounded-full shadow-xs flex items-center gap-1">
+                  <span className="absolute bottom-2 right-2 sm:bottom-3 sm:right-3 bg-gradient-to-r from-[#C9A46A] to-[#B08A57] text-white text-[9px] font-bold px-2 py-0.5 rounded-full shadow-[0_0_14px_rgba(216,193,154,0.8)] flex items-center gap-1">
                     ⭐ Featured
                   </span>
                 )}
               </div>
 
-              <div className="p-4 flex-1 flex flex-col justify-between">
+              <div className="p-3 sm:p-4 flex-1 flex flex-col justify-between min-w-0">
                 <div>
                   <h4 className="font-serif-display text-sm font-bold text-[#3A2025] line-clamp-1">
                     {item.title}
@@ -403,10 +409,10 @@ export default function GalleryTab({
                   )}
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-[#D8C19A]/30 flex items-center justify-between gap-2">
+                <div className="mt-3 sm:mt-4 pt-3 border-t border-[#D8C19A]/30 flex items-center justify-between gap-1.5 sm:gap-2">
                   <button
                     onClick={() => setEditingGalleryItem(item)}
-                    className="flex-1 btn-atelier-subtle !py-1 text-xs"
+                    className="flex-1 btn-atelier-subtle min-h-10 !px-2 text-xs"
                   >
                     <Pencil className="w-3.5 h-3.5" /> Edit
                   </button>
@@ -415,7 +421,7 @@ export default function GalleryTab({
                       setDeleteError("");
                       setDeletingGalleryItem(item);
                     }}
-                    className="p-1.5 rounded-xl text-red-600 hover:bg-red-50 text-xs font-semibold transition-colors cursor-pointer"
+                    className="w-10 h-10 shrink-0 flex items-center justify-center rounded-xl text-red-600 bg-red-50/60 hover:bg-red-50 ring-1 ring-red-100 transition-colors cursor-pointer active:scale-90"
                     title="Delete photo"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -429,15 +435,23 @@ export default function GalleryTab({
 
       {/* GALLERY ITEM EDIT MODAL */}
       {editingGalleryItem && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-[#FFFFFF] rounded-3xl w-full max-w-lg p-6 sm:p-8 shadow-2xl ring-1 ring-[#D8C19A] space-y-5">
+        <div className="lux-backdrop fixed inset-0 z-50 bg-[#2A151A]/55 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Edit gallery photo"
+            className="lux-card lux-modal w-full max-w-lg !rounded-b-none sm:!rounded-3xl max-h-[92dvh] overflow-y-auto overscroll-contain p-5 sm:p-8 space-y-5"
+            style={{ paddingBottom: "max(1.25rem, env(safe-area-inset-bottom))" }}
+          >
+            <div aria-hidden="true" className="sm:hidden mx-auto -mt-1 mb-1 h-1.5 w-10 rounded-full bg-[#D8C19A]/70" />
             <div className="flex items-center justify-between pb-3 border-b border-[#D8C19A]/30">
               <h3 className="font-serif-display text-lg font-bold text-[#3A2025]">
                 Edit Masterpiece Details
               </h3>
               <button
                 onClick={() => setEditingGalleryItem(null)}
-                className="text-lg text-[#7E5C30] hover:text-[#3A2025]"
+                aria-label="Close"
+                className="w-10 h-10 shrink-0 flex items-center justify-center rounded-xl text-lg text-[#7E5C30] hover:text-[#3A2025] hover:bg-[#F8F3EC]"
               >
                 ✕
               </button>
@@ -450,7 +464,7 @@ export default function GalleryTab({
                   type="text"
                   value={editingGalleryItem.title}
                   onChange={(e) => setEditingGalleryItem({ ...editingGalleryItem, title: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#D8C19A] bg-white"
+                  className="lux-input px-3.5 py-2.5"
                 />
               </div>
 
@@ -459,7 +473,7 @@ export default function GalleryTab({
                 <select
                   value={editingGalleryItem.cat}
                   onChange={(e) => setEditingGalleryItem({ ...editingGalleryItem, cat: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#D8C19A] bg-white"
+                  className="lux-input px-3.5 py-2.5"
                 >
                   {GALLERY_CATEGORIES.map((cat) => (
                     <option key={cat} value={cat}>{cat}</option>
@@ -474,7 +488,7 @@ export default function GalleryTab({
                   value={editingGalleryItem.price || ""}
                   onChange={(e) => setEditingGalleryItem({ ...editingGalleryItem, price: e.target.value })}
                   placeholder="e.g. ₹4,500"
-                  className="w-full px-3 py-2 rounded-xl border border-[#D8C19A] bg-white font-bold text-[#0F7A6C]"
+                  className="lux-input px-3.5 py-2.5 font-bold !text-[#0F7A6C]"
                 />
               </div>
 
@@ -484,16 +498,16 @@ export default function GalleryTab({
                   rows={2}
                   value={editingGalleryItem.desc || ""}
                   onChange={(e) => setEditingGalleryItem({ ...editingGalleryItem, desc: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#D8C19A] bg-white"
+                  className="lux-input px-3.5 py-2.5"
                 />
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#D8C19A]/30">
+            <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 pt-3 border-t border-[#D8C19A]/30">
               <button
                 type="button"
                 onClick={() => setEditingGalleryItem(null)}
-                className="px-4 py-2 rounded-xl text-xs font-semibold text-[#7E5C30]"
+                className="btn-atelier-subtle min-h-11"
               >
                 Cancel
               </button>
@@ -501,7 +515,7 @@ export default function GalleryTab({
                 type="button"
                 disabled={savingGalleryItem}
                 onClick={handleSaveGalleryEdit}
-                className="px-5 py-2 rounded-xl bg-[#6B2638] text-white text-xs font-semibold hover:bg-[#541D2B] transition-colors"
+                className="btn-atelier-primary min-h-11 disabled:opacity-60"
               >
                 {savingGalleryItem ? "Saving..." : "Save & Update Website"}
               </button>
@@ -512,24 +526,28 @@ export default function GalleryTab({
 
       {/* GALLERY DELETE SAFETY DIALOG */}
       {deletingGalleryItem && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div ref={deleteDialogRef} className="bg-white rounded-3xl p-6 max-w-sm w-full ring-1 ring-red-200 shadow-xl space-y-4">
+        <div className="lux-backdrop fixed inset-0 z-50 bg-[#2A151A]/55 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+          <div
+            ref={deleteDialogRef}
+            className="lux-card lux-card-alert lux-modal w-full sm:max-w-sm !rounded-b-none sm:!rounded-3xl p-5 sm:p-6 space-y-4"
+            style={{ paddingBottom: "max(1.25rem, env(safe-area-inset-bottom))" }}
+          >
             <h4 className="font-serif-display text-lg font-bold text-red-700">Delete Gallery Photo?</h4>
             <p className="text-xs text-[#3A2025]/80">
               Are you sure you want to remove <strong>&ldquo;{deletingGalleryItem.title}&rdquo;</strong>? This will remove it from the live website.
             </p>
             {deleteError && <p className="text-xs text-red-600 bg-red-50 p-2 rounded-lg">{deleteError}</p>}
-            <div className="flex justify-end gap-2 pt-2">
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2">
               <button
                 onClick={() => setDeletingGalleryItem(null)}
-                className="px-3 py-1.5 rounded-xl text-xs font-semibold text-[#7E5C30]"
+                className="btn-atelier-subtle min-h-11"
               >
                 Keep
               </button>
               <button
                 onClick={() => handleDeleteImage(deletingGalleryItem)}
                 disabled={deletingImage}
-                className="px-4 py-1.5 rounded-xl bg-red-600 text-white text-xs font-semibold hover:bg-red-700"
+                className="min-h-11 px-4 rounded-[0.875rem] bg-gradient-to-b from-red-600 to-red-700 text-white text-xs font-bold shadow-[0_8px_18px_-8px_rgba(220,38,38,0.7)] hover:from-red-500 active:scale-[0.98] transition disabled:opacity-60"
               >
                 {deletingImage ? "Deleting..." : "Delete Permanently"}
               </button>

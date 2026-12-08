@@ -41,15 +41,25 @@ export default function AdminSidebar({
   return (
     <>
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-72 bg-[#3A2025] text-white flex flex-col justify-between transition-transform duration-300 ease-in-out md:translate-x-0 ${
-          isOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
-        } shadow-2xl md:shadow-none`}
+        className={`fixed inset-y-0 left-0 z-50 w-[min(18rem,85vw)] md:w-72 overflow-hidden text-white flex flex-col justify-between transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] md:translate-x-0 ${
+          // Shadow only while open: a hidden drawer's shadow bled onto the phone screen edge
+          isOpen ? "translate-x-0 shadow-[24px_0_60px_-20px_rgba(0,0,0,0.55)]" : "-translate-x-full md:translate-x-0"
+        }`}
+        style={{
+          background:
+            "radial-gradient(420px 300px at 0% 0%, rgba(176,138,87,0.28), transparent 60%), radial-gradient(360px 320px at 100% 100%, rgba(122,46,64,0.55), transparent 60%), linear-gradient(180deg, #3A2025 0%, #2A151A 100%)",
+        }}
       >
-        <div>
+        {/* Gold hairline on the inner edge */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-0 w-px bg-gradient-to-b from-transparent via-[#D8C19A]/45 to-transparent"
+        />
+        <div className="relative min-h-0 overflow-y-auto">
           {/* Studio Brand Header */}
-          <div className="p-6 border-b border-white/10 flex items-center justify-between">
+          <div className="p-5 md:p-6 border-b border-white/10 flex items-center justify-between" style={{ paddingTop: "max(1.25rem, env(safe-area-inset-top))" }}>
             <div className="flex items-center gap-3">
-              <div className="relative w-10 h-10 rounded-2xl overflow-hidden ring-1 ring-[#D8C19A]/50 bg-white/10 shadow-sm shrink-0 flex items-center justify-center p-0.5">
+              <div className="relative w-11 h-11 rounded-2xl overflow-hidden ring-1 ring-[#D8C19A]/60 bg-white/10 shadow-[0_0_24px_-4px_rgba(216,193,154,0.55)] shrink-0 flex items-center justify-center p-0.5">
                 <Image
                   src="/images/Logo-256.png"
                   alt={site.name}
@@ -71,7 +81,7 @@ export default function AdminSidebar({
 
             <button
               onClick={onClose}
-              className="md:hidden text-white/70 hover:text-white p-2"
+              className="md:hidden w-10 h-10 flex items-center justify-center rounded-xl text-white/70 hover:text-white hover:bg-white/10"
               aria-label="Close menu"
             >
               ✕
@@ -120,11 +130,11 @@ export default function AdminSidebar({
         </div>
 
         {/* Bottom Profile & Actions */}
-        <div className="p-4 border-t border-white/10 space-y-3">
+        <div className="relative p-4 border-t border-white/10 space-y-3" style={{ paddingBottom: "max(1rem, env(safe-area-inset-bottom))" }}>
           <Link
             href="/"
             target="_blank"
-            className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-xs text-[#D8C19A] transition-colors"
+            className="flex items-center justify-between px-3.5 py-3 rounded-xl bg-white/[0.06] hover:bg-white/10 ring-1 ring-white/10 text-xs text-[#E9D3AC] transition-colors"
           >
             <span className="flex items-center gap-2">
               <span>🌐</span>
@@ -135,7 +145,7 @@ export default function AdminSidebar({
 
           <button
             onClick={onLogout}
-            className="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-300 text-xs font-semibold transition-colors"
+            className="w-full flex items-center justify-center gap-2 px-3.5 py-3 rounded-xl bg-red-500/10 hover:bg-red-500/20 ring-1 ring-red-400/20 text-red-200 text-xs font-semibold transition-colors"
           >
             <LogOut className="w-4 h-4" />
             <span>Logout Atelier</span>
@@ -147,7 +157,7 @@ export default function AdminSidebar({
       {isOpen && (
         <div
           onClick={onClose}
-          className="fixed inset-0 bg-black/60 z-40 md:hidden backdrop-blur-xs"
+          className="lux-backdrop fixed inset-0 bg-[#2A151A]/55 z-40 md:hidden backdrop-blur-sm"
         />
       )}
     </>

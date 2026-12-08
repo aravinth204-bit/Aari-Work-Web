@@ -16,6 +16,8 @@ export default function StudioSection() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [videoInView, setVideoInView] = useState(false);
+  // One-shot: once the copy has been revealed it stays fully visible.
+  const [textInView, setTextInView] = useState(false);
   const prefersReducedMotion = usePrefersReducedMotion();
 
   useEffect(() => {
@@ -28,6 +30,9 @@ export default function StudioSection() {
       // When top of container hits 80% from top of viewport, video appears
       if (rect.top <= windowHeight * 0.85) {
         setVideoInView(true);
+      }
+      if (rect.top <= windowHeight * 0.7) {
+        setTextInView(true);
       }
 
       // Compute normalized progress [0 to 1] through the section
@@ -49,15 +54,17 @@ export default function StudioSection() {
   // Left video: reveals fast on enter, stays anchored with very slow subtle float
   const videoTranslateY = prefersReducedMotion ? 0 : (scrollProgress - 0.4) * 20;
 
-  // Right side content layers: stagger parallax offsets
-  const headerOffset = prefersReducedMotion ? 0 : Math.max(0, (0.45 - scrollProgress) * 70);
-  const textOffset = prefersReducedMotion ? 0 : Math.max(0, (0.55 - scrollProgress) * 90);
-  const listOffset = prefersReducedMotion ? 0 : Math.max(0, (0.65 - scrollProgress) * 110);
-
-  // Dynamic opacities based on scroll
-  const headerOpacity = prefersReducedMotion ? 1 : Math.min(1, Math.max(0, (scrollProgress - 0.15) * 4));
-  const textOpacity = prefersReducedMotion ? 1 : Math.min(1, Math.max(0, (scrollProgress - 0.28) * 3.5));
-  const listOpacity = prefersReducedMotion ? 1 : Math.min(1, Math.max(0, (scrollProgress - 0.38) * 3.2));
+  const showText = prefersReducedMotion || textInView;
+  // Staggered fade-up for the three copy blocks (CSS transition, not tied to scroll position).
+  const layerStyle = (delayMs: number): React.CSSProperties =>
+    prefersReducedMotion
+      ? {}
+      : {
+          opacity: showText ? 1 : 0,
+          transform: showText ? "translate3d(0,0,0)" : "translate3d(0,28px,0)",
+          transition: "opacity 700ms ease, transform 900ms cubic-bezier(0.16,1,0.3,1)",
+          transitionDelay: `${delayMs}ms`,
+        };
 
   return (
     <div ref={containerRef} className="relative">
@@ -97,12 +104,7 @@ export default function StudioSection() {
         <div className="space-y-6">
           {/* Layer 1: Badge + Title */}
           <div
-            style={{
-              transform: prefersReducedMotion ? undefined : `translate3d(0, ${headerOffset}px, 0)`,
-              opacity: headerOpacity,
-              transition: prefersReducedMotion ? undefined : "opacity 400ms ease, transform 300ms cubic-bezier(0.16,1,0.3,1)",
-              willChange: "transform, opacity",
-            }}
+            style={layerStyle(0)}
           >
             <div className="inline-flex items-center gap-2 rounded-full bg-[#6B2638] px-3.5 py-1 text-xs font-semibold text-[#D8C19A] mb-3 ring-1 ring-[#D8C19A]/40 shadow-sm">
               <span>Designed &amp; crafted by {site.owner}</span>
@@ -115,12 +117,7 @@ export default function StudioSection() {
           {/* Layer 2: Story Paragraphs (Parallax Float) */}
           <div
             className="space-y-4 text-[#3A2025]/85 leading-relaxed text-sm sm:text-base"
-            style={{
-              transform: prefersReducedMotion ? undefined : `translate3d(0, ${textOffset}px, 0)`,
-              opacity: textOpacity,
-              transition: prefersReducedMotion ? undefined : "opacity 400ms ease, transform 300ms cubic-bezier(0.16,1,0.3,1)",
-              willChange: "transform, opacity",
-            }}
+            style={layerStyle(150)}
           >
             <p>
               {site.name} was founded by{" "}
@@ -132,19 +129,14 @@ export default function StudioSection() {
             <p>
               Every blouse is personally designed by{" "}
               <strong className="text-[#3A2025] font-semibold">{site.owner}</strong> using premium
-              threads, original Kundan stones, and metallic zardosi. Machine-la avasarama mudikura
-              velai illa — {site.owner}-in neat finishing dhaan namma identity!
+              threads, original Kundan stones, and metallic zardosi. No rushed machine work:
+              {" "}{site.owner}&apos;s neat hand finishing is our identity.
             </p>
           </div>
 
           {/* Layer 3: Craftsmanship Highlights (Sequential Needle-Stitch Stagger) */}
           <div
-            style={{
-              transform: prefersReducedMotion ? undefined : `translate3d(0, ${listOffset}px, 0)`,
-              opacity: listOpacity,
-              transition: prefersReducedMotion ? undefined : "opacity 400ms ease, transform 300ms cubic-bezier(0.16,1,0.3,1)",
-              willChange: "transform, opacity",
-            }}
+            style={layerStyle(300)}
           >
             <ul className="space-y-2.5 text-sm">
               {highlights.map((x, i) => (

@@ -5,19 +5,15 @@ import HeroMedia from "@/components/HeroMedia";
 import { site } from "@/lib/site";
 import { useI18n } from "@/lib/i18n";
 
-interface HeroHoopPortalProps {
-  onScrollToGallery?: () => void;
-}
-
-export default function HeroHoopPortal({ onScrollToGallery }: HeroHoopPortalProps) {
-  const { locale, t } = useI18n();
+export default function HeroHoopPortal() {
+  const { t } = useI18n();
   const heroRef = useRef<HTMLElement>(null);
   const [scrollProgress, setScrollProgress] = useState(0);
 
   const proof = [
-    { value: "2,500+", label: locale === "ta" ? "மணப்பெண்கள்" : "Brides dressed" },
-    { value: "100%", label: locale === "ta" ? "கைவினை வேலை" : "Hand-worked" },
-    { value: locale === "ta" ? "அனைத்து ஊர்களுக்கும்" : "All-India", label: locale === "ta" ? "டெலிவரி" : "Delivery" },
+    { value: "2,500+", label: "Brides dressed" },
+    { value: "100%", label: "Hand-worked" },
+    { value: "All-India", label: "Delivery" },
   ];
 
   useEffect(() => {
@@ -41,15 +37,6 @@ export default function HeroHoopPortal({ onScrollToGallery }: HeroHoopPortalProp
 
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
-
-  // Smooth scroll helper when clicking portal button
-  const handlePortalClick = () => {
-    const gallerySection = document.getElementById("gallery");
-    if (gallerySection) {
-      gallerySection.scrollIntoView({ behavior: "smooth" });
-    }
-    if (onScrollToGallery) onScrollToGallery();
-  };
 
   // Interpolated visual values:
   // As user scrolls:
@@ -82,7 +69,7 @@ export default function HeroHoopPortal({ onScrollToGallery }: HeroHoopPortalProp
         aria-hidden="true"
       />
 
-      <div className="mx-auto grid min-h-[100dvh] max-w-6xl items-center gap-12 px-4 pb-16 pt-28 md:grid-cols-[1.05fr_0.95fr] md:gap-8 md:pb-20 md:pt-24 relative z-10">
+      <div className="mx-auto grid min-h-[100dvh] max-w-6xl items-center gap-10 px-4 pb-16 pt-24 md:grid-cols-[1.05fr_0.95fr] md:gap-8 md:pb-20 md:pt-24 relative z-10">
         
         {/* Copy Column: Transitions softly on scroll */}
         <div
@@ -99,28 +86,18 @@ export default function HeroHoopPortal({ onScrollToGallery }: HeroHoopPortalProp
           >
             <p className="liquid-flex inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold text-[#3A2025] liquid-glass">
               <span className="h-1.5 w-1.5 rounded-full bg-[#0F7A6C] animate-pulse" aria-hidden="true" />
-              {locale === "ta" ? `${site.city}-ல் கைவண்ணம்` : `Handcrafted in ${site.city}`}
+              {`Handcrafted in ${site.city}`}
             </p>
           </div>
 
           {/* Headline */}
           <h1
-            className="motion-blur-rise mt-6 text-balance font-serif-display text-[clamp(2.35rem,6.4vw,4.2rem)] leading-[1.05] tracking-[-0.02em] text-[#3A2025]"
+            className="motion-blur-rise mt-5 md:mt-6 text-balance font-serif-display text-[clamp(2.35rem,6.4vw,4.2rem)] leading-[1.05] tracking-[-0.02em] text-[#3A2025]"
             style={{ "--delay": "250ms" } as React.CSSProperties}
           >
-            {locale === "ta" ? (
-              <>
-                பாரம்பரிய ஆரி கலை,
-                <br />
-                <em className="font-normal italic text-[#6B2638]">உங்கள் அளவுக்கு ஏற்ப.</em>
-              </>
-            ) : (
-              <>
-                Heirloom aari work,
-                <br />
-                <em className="font-normal italic text-[#6B2638]">stitched to your measure.</em>
-              </>
-            )}
+            Heirloom aari work,
+            <br />
+            <em className="font-normal italic text-[#6B2638]">stitched to your measure.</em>
           </h1>
 
           {/* Subheading */}
@@ -128,9 +105,7 @@ export default function HeroHoopPortal({ onScrollToGallery }: HeroHoopPortalProp
             className="motion-fade-rise mt-6 max-w-md text-base leading-relaxed text-[#3A2025]/85 font-normal"
             style={{ "--delay": "420ms" } as React.CSSProperties}
           >
-            {locale === "ta"
-              ? `மணப்பெண் மற்றும் விசேஷங்களுக்கான தங்க ஜரி, குந்தன் மற்றும் மணி வேலைப்பாடுகள் — ${site.owner} மற்றும் குழுவினரால் நேர்த்தியாக வடிவமைக்கப்படுகிறது.`
-              : `Bridal and party-wear blouses in gold zari, kundan and bead — hand-worked by ${site.owner} and her team, with a fitting trial before delivery.`}
+            {`Bridal and party-wear blouses in gold zari, kundan and bead, hand-worked by ${site.owner} and her team, with a fitting trial before delivery.`}
           </p>
 
           {/* CTA Actions */}
@@ -149,7 +124,6 @@ export default function HeroHoopPortal({ onScrollToGallery }: HeroHoopPortalProp
             </a>
             <a
               href="#gallery"
-              onClick={handlePortalClick}
               className="liquid-glass rounded-full px-6 py-3.5 text-sm font-medium text-[#3A2025] transition-all duration-300 hover:scale-[1.02] hover:bg-white/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B2638] focus-visible:ring-offset-2 shadow-xs cursor-pointer"
             >
               {t("hero.cta_gallery")}
@@ -175,9 +149,9 @@ export default function HeroHoopPortal({ onScrollToGallery }: HeroHoopPortalProp
         </div>
 
         {/* Option 2: The Aari Hoop Portal (Expands & morphs into the gallery window on scroll) */}
-        <div className="relative flex items-center justify-center">
+        <div className="relative order-first flex items-center justify-center pt-4 md:order-none md:pt-0">
           <div
-            className="motion-settle-zoom relative mx-auto aspect-square w-full max-w-[520px] will-change-transform"
+            className="motion-settle-zoom relative mx-auto aspect-square w-full max-w-[240px] sm:max-w-[340px] md:max-w-[520px] will-change-transform"
             style={{
               transform: `scale(${hoopScale}) translateY(${scrollProgress * 30}px)`,
               transition: "transform 80ms ease-out",

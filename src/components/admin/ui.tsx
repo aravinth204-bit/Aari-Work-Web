@@ -1,5 +1,7 @@
 "use client";
 
+import { AnimatedValue } from "./premium";
+
 export function NavItem({
   icon,
   label,
@@ -18,14 +20,28 @@ export function NavItem({
   return (
     <button
       onClick={onClick}
-      className={`w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-xs font-semibold transition-all ${
+      aria-current={active ? "page" : undefined}
+      className={`group relative w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-xs font-semibold transition-all duration-300 ${
         active
-          ? "bg-[#6B2638] text-white shadow-md ring-1 ring-white/20"
-          : "text-white/70 hover:bg-white/5 hover:text-white"
+          ? "bg-gradient-to-r from-[#7A2E40] to-[#5A1F2D] text-white shadow-[0_10px_24px_-10px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.18)] ring-1 ring-[#D8C19A]/45"
+          : "text-white/65 hover:bg-white/[0.06] hover:text-white"
       }`}
     >
+      {/* Gold glow bar on the active item */}
+      <span
+        aria-hidden="true"
+        className={`absolute left-0 top-1/2 -translate-y-1/2 h-6 w-1 rounded-r-full bg-[#D8C19A] shadow-[0_0_12px_2px_rgba(216,193,154,0.6)] transition-all duration-300 ${
+          active ? "opacity-100" : "opacity-0 group-hover:opacity-30"
+        }`}
+      />
       <span className="flex items-center gap-3">
-        <span className="shrink-0 flex items-center justify-center">{icon}</span>
+        <span
+          className={`shrink-0 w-8 h-8 rounded-xl flex items-center justify-center transition-colors ${
+            active ? "bg-white/10 text-[#E9D3AC]" : "bg-white/[0.04] group-hover:text-[#E9D3AC]"
+          }`}
+        >
+          {icon}
+        </span>
         <span>{label}</span>
       </span>
       {badge && (
@@ -44,6 +60,7 @@ export function MetricCard({
   icon,
   highlight = "text-[#3A2025]",
   alert = false,
+  className = "",
 }: {
   title: string;
   value: string;
@@ -51,22 +68,23 @@ export function MetricCard({
   icon: React.ReactNode;
   highlight?: string;
   alert?: boolean;
+  className?: string;
 }) {
   return (
     <div
-      className={`bg-[#FFFFFF] rounded-3xl p-5 ring-1 shadow-sm flex flex-col justify-between ${
-        alert ? "ring-2 ring-red-400 bg-red-50/30" : "ring-[#D8C19A]/60"
-      }`}
+      className={`lux-card lux-tilt p-4 sm:p-5 flex flex-col justify-between min-w-0 ${alert ? "lux-card-alert" : ""} ${className}`}
     >
-      <div className="flex items-center justify-between">
-        <span className="text-xs font-semibold text-[#7E5C30]">{title}</span>
-        <div className="w-10 h-10 rounded-2xl bg-[#F8F3EC] flex items-center justify-center text-[#7E5C30] shadow-2xs ring-1 ring-[#D8C19A]/40 shrink-0">{icon}</div>
-      </div>
-      <div className="mt-4">
-        <div className={`font-serif-display text-2xl sm:text-3xl font-bold ${highlight}`}>
-          {value}
+      <div className="flex items-start justify-between gap-2">
+        <span className="text-[11px] sm:text-xs font-semibold text-[#7E5C30] leading-snug">{title}</span>
+        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-white to-[#F4E8D7] flex items-center justify-center text-[#7E5C30] shadow-[0_4px_10px_-4px_rgba(176,138,87,0.5),inset_0_1px_0_#fff] ring-1 ring-[#D8C19A]/50 shrink-0">
+          {icon}
         </div>
-        <p className="mt-1 text-[11px] text-[#7E5C30] font-medium">{subtitle}</p>
+      </div>
+      <div className="mt-3 sm:mt-4 min-w-0">
+        <div className={`font-serif-display text-[1.6rem] leading-tight sm:text-3xl font-bold truncate ${highlight}`}>
+          <AnimatedValue value={value} />
+        </div>
+        <p className="mt-1 text-[11px] text-[#7E5C30] font-medium leading-snug">{subtitle}</p>
       </div>
     </div>
   );
@@ -84,10 +102,11 @@ export function FilterPill({
   return (
     <button
       onClick={onClick}
-      className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
+      aria-pressed={active}
+      className={`shrink-0 min-h-9 px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-300 active:scale-95 ${
         active
-          ? "bg-[#6B2638] text-white shadow-xs"
-          : "bg-[#F8F3EC] text-[#3A2025] hover:bg-[#F1E7DC] ring-1 ring-[#D8C19A]/60"
+          ? "bg-gradient-to-b from-[#7A2E40] to-[#521B27] text-white shadow-[0_6px_14px_-6px_rgba(107,38,56,0.7)] ring-1 ring-[#D8C19A]/50"
+          : "bg-white/80 text-[#3A2025] hover:bg-white ring-1 ring-[#D8C19A]/70"
       }`}
     >
       {label}

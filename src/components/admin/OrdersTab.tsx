@@ -29,21 +29,35 @@ export default function OrdersTab({
   const tomorrowStr = tomorrowIso();
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
+    <div className="space-y-4 sm:space-y-6 max-w-7xl mx-auto">
       {/* Filter & Search Bar */}
-      <div className="bg-[#FFFFFF] rounded-3xl p-4 sm:p-5 ring-1 ring-[#D8C19A]/60 shadow-xs flex flex-col xl:flex-row gap-3 sm:gap-4 justify-between items-stretch xl:items-center">
-        <div className="w-full xl:w-72 relative shrink-0">
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Search bride name, mobile, city..."
-            className="w-full pl-9 pr-4 py-2 rounded-xl bg-[#F8F3EC]/50 border border-[#D8C19A] text-xs text-[#3A2025] placeholder:text-[#3A2025]/50 focus:outline-none focus:ring-2 focus:ring-[#B08A57]"
-          />
-          <Search className="absolute left-3 top-2.5 w-4 h-4 text-[#7E5C30]/70" />
+      <div className="lux-card lux-rise relative z-10 p-3 sm:p-5 flex flex-col xl:flex-row gap-3 sm:gap-4 justify-between items-stretch xl:items-center">
+        <div className="flex items-center gap-2 shrink-0">
+          <div className="relative flex-1 xl:w-72 xl:flex-none">
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => onSearchChange(e.target.value)}
+              placeholder="Search name, mobile, city..."
+              aria-label="Search"
+              className="lux-input pl-10 pr-4 py-2.5 text-xs"
+            />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#7E5C30]/70" />
+          </div>
+          <button
+            type="button"
+            onClick={() => exportOrdersToCSV(orders, "tales-by-threads-orders")}
+            className="btn-atelier-subtle min-h-10 !px-3 shrink-0"
+            title="Export Filtered Orders as CSV Spreadsheet"
+            aria-label="Export orders as CSV"
+          >
+            <Download className="w-4 h-4 text-[#B08A57]" />
+            <span className="hidden sm:inline">Export CSV</span>
+          </button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        {/* Phones: one swipeable row of filters; wraps on bigger screens */}
+        <div className="lux-scroll-x -mx-3 px-3 sm:mx-0 sm:px-0 flex flex-nowrap sm:flex-wrap overflow-x-auto sm:overflow-visible items-center gap-2 pb-0.5">
           <FilterPill
             label="All Orders"
             active={statusFilter === "all"}
@@ -84,24 +98,14 @@ export default function OrdersTab({
             onClick={() => onStatusFilterChange("completed")}
           />
 
-          {/* Export Orders CSV Button */}
-          <button
-            type="button"
-            onClick={() => exportOrdersToCSV(orders, "tales-by-threads-orders")}
-            className="btn-atelier-subtle !py-1 !px-2.5 ml-auto text-xs flex items-center gap-1.5 shrink-0"
-            title="Export Filtered Orders as CSV Spreadsheet"
-          >
-            <Download className="w-3.5 h-3.5 text-[#B08A57]" />
-            <span>Export CSV</span>
-          </button>
         </div>
       </div>
 
       {/* DESKTOP HIGH-DENSITY LEDGER TABLE (Hidden on mobile) */}
-      <div className="hidden md:block bg-white rounded-3xl ring-1 ring-[#D8C19A]/60 shadow-xs overflow-hidden">
+      <div className="hidden md:block lux-card lux-rise overflow-hidden">
         <table className="w-full text-left text-xs border-collapse">
           <thead>
-            <tr className="bg-[#F8F3EC] text-[#7E5C30] uppercase font-bold text-[10px] tracking-wider border-b border-[#D8C19A]/40">
+            <tr className="bg-gradient-to-b from-[#FBF6EE] to-[#F4E8D7]/70 text-[#7E5C30] uppercase font-bold text-[10px] tracking-wider border-b border-[#D8C19A]/50">
               <th className="py-3.5 px-4 font-semibold">Order Ref</th>
               <th className="py-3.5 px-4 font-semibold">Bride / Customer</th>
               <th className="py-3.5 px-4 font-semibold">Blouse Work</th>
@@ -127,7 +131,7 @@ export default function OrdersTab({
                 <tr
                   key={order.id}
                   onClick={() => onOpenOrder(order)}
-                  className={`hover:bg-[#F8F3EC]/70 cursor-pointer transition-colors group ${
+                  className={`hover:bg-[#FBF3E6] cursor-pointer transition-colors group ${
                     isOverdue
                       ? "bg-red-100/40"
                       : isToday
@@ -230,7 +234,7 @@ export default function OrdersTab({
       </div>
 
       {/* MOBILE CARDS VIEW (Visible only on mobile screens < md) */}
-      <div className="md:hidden space-y-4">
+      <div className="md:hidden space-y-3 lux-stagger">
         {orders.map((order) => {
           const currentStatus = statusOptions.find((s) => s.key === order.status) || statusOptions[0];
           const isToday = order.deliveryDate === todayStr;
@@ -242,29 +246,27 @@ export default function OrdersTab({
             <div
               key={order.id}
               onClick={() => onOpenOrder(order)}
-              className={`bg-white rounded-2xl p-4 ring-1 shadow-sm space-y-3 cursor-pointer active:scale-98 transition-all ${
-                isToday ? "ring-2 ring-red-400 bg-red-50/20" : "ring-[#D8C19A]/60"
-              }`}
+              className={`lux-card lux-press p-4 space-y-3 cursor-pointer ${isToday ? "lux-card-alert" : ""}`}
             >
-              <div className="flex items-start justify-between">
-                <div>
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
                   <span className="text-[10px] font-mono text-[#7E5C30] font-bold">
                     ORD-#{order.id}
                   </span>
-                  <h4 className="font-serif-display text-base font-bold text-[#3A2025]">
+                  <h4 className="font-serif-display text-base font-bold text-[#3A2025] truncate">
                     {order.name}
                   </h4>
                   <span className="text-xs text-[#7E5C30] font-mono block">{order.mobile}</span>
                 </div>
-                <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${currentStatus.color}`}>
+                <span className={`shrink-0 px-2.5 py-0.5 rounded-full text-[10px] font-bold border whitespace-nowrap ${currentStatus.color}`}>
                   {currentStatus.label}
                 </span>
               </div>
 
-              <div className="p-2.5 rounded-xl bg-[#F8F3EC]/60 border border-[#D8C19A]/40 text-xs space-y-1">
-                <div className="flex justify-between">
-                  <span className="text-[#7E5C30]">Work Type:</span>
-                  <span className="font-bold text-[#3A2025]">{order.workType}</span>
+              <div className="p-3 rounded-2xl bg-[#FBF6EE] ring-1 ring-[#D8C19A]/40 text-xs space-y-1.5">
+                <div className="flex justify-between gap-3">
+                  <span className="text-[#7E5C30] shrink-0">Work Type:</span>
+                  <span className="font-bold text-[#3A2025] text-right truncate">{order.workType}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-[#7E5C30]">Delivery:</span>
@@ -276,17 +278,17 @@ export default function OrdersTab({
                   <span className="text-[#7E5C30]">Payment:</span>
                   <span className="font-bold text-[#0F7A6C]">
                     ₹{totalAmt.toLocaleString("en-IN")}{" "}
-                    {balAmt > 0 && <span className="text-amber-700 font-normal">({balAmt} due)</span>}
+                    {balAmt > 0 && <span className="text-amber-700 font-normal">(₹{balAmt.toLocaleString("en-IN")} due)</span>}
                   </span>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between pt-2" onClick={(e) => e.stopPropagation()}>
+              <div className="flex items-center justify-between gap-2 pt-1" onClick={(e) => e.stopPropagation()}>
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => onPrintOrder(order)}
-                    className="p-2 rounded-xl bg-[#F8F3EC] text-[#6B2638] ring-1 ring-[#D8C19A] text-xs font-semibold flex items-center gap-1"
+                    className="min-h-10 px-3 rounded-xl bg-white text-[#6B2638] ring-1 ring-[#D8C19A] text-xs font-semibold flex items-center gap-1.5 active:scale-95 transition"
                   >
                     <Printer className="w-3.5 h-3.5 text-[#B08A57]" />
                     <span>Print</span>
@@ -295,7 +297,7 @@ export default function OrdersTab({
                     href={generateWhatsAppMessage(order, order.status)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="p-2 rounded-xl bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200 text-xs font-semibold flex items-center gap-1"
+                    className="min-h-10 px-3 rounded-xl bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200 text-xs font-semibold flex items-center gap-1.5 active:scale-95 transition"
                   >
                     <MessageCircle className="w-3.5 h-3.5" />
                     <span>WhatsApp</span>
@@ -303,9 +305,9 @@ export default function OrdersTab({
                 </div>
                 <button
                   onClick={() => onOpenOrder(order)}
-                  className="px-3.5 py-1.5 rounded-xl bg-[#6B2638] text-white text-xs font-bold"
+                  className="btn-atelier-primary min-h-10 !px-3.5"
                 >
-                  View Order →
+                  View →
                 </button>
               </div>
             </div>
@@ -314,7 +316,7 @@ export default function OrdersTab({
       </div>
 
       {orders.length === 0 && (
-        <div className="text-center py-16 bg-white rounded-3xl border border-[#D8C19A]/40">
+        <div className="lux-card lux-rise text-center py-16">
           <p className="text-base font-serif-display font-bold text-[#3A2025]">No orders found</p>
           <p className="text-xs text-[#7E5C30] mt-1">Try another search keyword or filter.</p>
         </div>

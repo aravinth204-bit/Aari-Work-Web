@@ -1,9 +1,27 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { useMounted } from "@/lib/use-mounted";
 import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
+import { lockScroll, unlockScroll } from "@/lib/scroll-lock";
+
+// The intro plays once per browser tab session, not on every visit or reload.
+const SEEN_KEY = "aari_intro_seen";
+let introSeen: boolean | null = null;
+
+function readIntroSeen(): boolean {
+  if (introSeen === null) {
+    try {
+      introSeen = sessionStorage.getItem(SEEN_KEY) === "1";
+    } catch {
+      introSeen = false;
+    }
+  }
+  return introSeen;
+}
+
+const noSubscribe = () => () => {};
 
 const ATELIER_WORDS = [
   "Handcrafted Silk",
@@ -16,6 +34,7 @@ export default function LuxuryPreloader() {
   const pathname = usePathname();
   const mounted = useMounted();
   const prefersReduced = usePrefersReducedMotion();
+  const alreadySeen = useSyncExternalStore(noSubscribe, readIntroSeen, () => false);
   const [count, setCount] = useState(0);
   const [wordIndex, setWordIndex] = useState(0);
   const [isDone, setIsDone] = useState(false);
@@ -25,7 +44,7 @@ export default function LuxuryPreloader() {
   const isAdmin = pathname?.startsWith("/admin");
 
   // Admin portal and reduced-motion visitors skip the intro entirely.
-  const skipIntro = Boolean(isAdmin) || prefersReduced;
+  const skipIntro = Boolean(isAdmin) || prefersReduced || alreadySeen;
 
   useEffect(() => {
     if (skipIntro) {
@@ -33,16 +52,31 @@ export default function LuxuryPreloader() {
       return;
     }
 
-    // Lock body scroll while intro is playing
-    document.body.style.overflow = "hidden";
+    try {
+      sessionStorage.setItem(SEEN_KEY, "1");
+    } catch {
+      // Private mode etc.: the intro just plays again next time.
+    }
 
-    // Cycle atelier philosophy words every 800ms
+    // Lock page scroll (including Lenis) while the intro is playing
+    lockScroll();
+    let locked = true;
+    const release = () => {
+      if (locked) {
+        locked = false;
+        unlockScroll();
+      }
+    };
+    const timers: ReturnType<typeof setTimeout>[] = [];
+
+    // Cycle atelier philosophy words
     const wordInterval = setInterval(() => {
       setWordIndex((prev) => (prev + 1) % ATELIER_WORDS.length);
-    }, 800);
+    }, 400);
 
-    // Smooth, majestic count up from 0 to 100 over 3.2 seconds
-    const duration = 3200;
+    // Count up from 0 to 100; kept short so customers reach the content fast
+    const duration = 1400;
+    let rafId = 0;
     const startTime = performance.now();
 
     const updateCounter = (currentTime: number) => {
@@ -56,29 +90,35 @@ export default function LuxuryPreloader() {
       setCount(currentCount);
 
       if (progress < 1) {
-        requestAnimationFrame(updateCounter);
+        rafId = requestAnimationFrame(updateCounter);
       } else {
         clearInterval(wordInterval);
-        // Elegant 500ms hold at 100% so customer absorbs the achievement, then curtain raises
-        setTimeout(() => {
-          setIsDone(true);
-          document.documentElement.classList.add("hero-go");
-          document.body.style.overflow = "";
-
-          // Remove entirely from DOM after curtain slide
+        // Short hold at 100%, then the curtain raises
+        timers.push(
           setTimeout(() => {
-            setIsHidden(true);
-          }, 950);
-        }, 500);
+            setIsDone(true);
+            document.documentElement.classList.add("hero-go");
+            release();
+
+            // Remove entirely from DOM after curtain slide
+            timers.push(
+              setTimeout(() => {
+                introSeen = true;
+                setIsHidden(true);
+              }, 750),
+            );
+          }, 200),
+        );
       }
     };
 
-    const rafId = requestAnimationFrame(updateCounter);
+    rafId = requestAnimationFrame(updateCounter);
 
     return () => {
       clearInterval(wordInterval);
       cancelAnimationFrame(rafId);
-      document.body.style.overflow = "";
+      timers.forEach(clearTimeout);
+      release();
     };
   }, [skipIntro]);
 

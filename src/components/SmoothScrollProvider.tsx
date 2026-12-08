@@ -49,7 +49,9 @@ export default function SmoothScrollProvider({
         if (element) {
           e.preventDefault();
           lenis.scrollTo(element as HTMLElement, {
-            offset: -70,
+            // Lenis already applies the page's scroll-padding-top (globals.css), which
+            // clears the fixed header; an extra offset here doubled the gap.
+            offset: 0,
             duration: 1.4,
             easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
           });

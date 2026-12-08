@@ -6,10 +6,11 @@ export const site = {
   designerTitle: "Founder & Master Artisan",
   tagline: "Handcrafted Aari & Maggam Work",
   city: "Gobichettipalayam",
-  phone: "+919876543210",
-  phoneDisplay: "+91 98765 43210",
-  whatsapp: "919876543210",
-  instagram: "https://instagram.com",
+  phone: "+919442916422",
+  phoneDisplay: "+91 94429 16422",
+  whatsapp: "919442916422",
+  // Set the real profile URL (e.g. "https://instagram.com/<handle>"). Empty hides the links.
+  instagram: "",
   address,
   timings: "Mon – Sat, 9:30 AM – 8:00 PM",
   mapEmbed: `https://www.google.com/maps?q=${encodeURIComponent(address)}&output=embed`,
@@ -62,6 +63,30 @@ export const services = [
     icon: "✂️",
   },
 ];
+
+/** The one list of gallery categories, shared by the public filter and the admin upload form. */
+export const galleryCategories = [
+  "Aari Work",
+  "Maggam Work",
+  "Zardosi Work",
+  "Stone & Kundan Work",
+  "Cut Work & Patch Work",
+  "Embroidery",
+] as const;
+
+/** Older admin uploads used these names; map them onto the current list. */
+const legacyCategories: Record<string, string> = {
+  "Bridal Aari": "Aari Work",
+  "Zardosi Heavy": "Zardosi Work",
+  "Cutwork Blouse": "Cut Work & Patch Work",
+  "Simple Neckline": "Aari Work",
+};
+
+export function normalizeCategory(cat: string | undefined | null): string {
+  const c = (cat ?? "").trim();
+  if ((galleryCategories as readonly string[]).includes(c)) return c;
+  return legacyCategories[c] ?? galleryCategories[0];
+}
 
 export interface GalleryItem {
   id: string;
@@ -154,17 +179,17 @@ export const testimonials = [
   {
     name: "Priya R.",
     place: "Gobichettipalayam",
-    text: "Bridal blouse work superb-a irundhuchu. Fitting perfect, delivery time-ku kudutha. Ella friends um kekaraanga!",
+    text: "The bridal blouse work was superb. Perfect fit, and delivered right on time. All my friends keep asking where I got it!",
   },
   {
     name: "Kavitha S.",
     place: "Erode",
-    text: "Mithanya sister romba patient-a ketutu design panni thandhaanga. Zardosi work finishing so neat and rich.",
+    text: "Mithanya listened patiently and designed exactly what I wanted. The zardosi finishing is so neat and rich.",
   },
   {
     name: "Deepa M.",
     place: "Coimbatore",
-    text: "Courier la send pannanga, packing super. Blouse exact-a fit aachu without any alteration. Highly recommended!",
+    text: "They sent it by courier with lovely packing. The blouse fit exactly, without any alteration. Highly recommended!",
   },
   {
     name: "Soundarya V.",

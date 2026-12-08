@@ -43,41 +43,44 @@ export default function CustomerDetailDrawer({
   const pendingDues = Math.max(0, customer.totalSpent - customer.totalAdvance);
 
   return (
-    <div className="fixed inset-y-0 right-0 left-0 md:left-72 z-40 bg-[#FFFFFF] flex flex-col overflow-hidden animate-fade-in shadow-2xl border-l border-[#D8C19A]/40">
+    <div className="lux-drawer-in fixed inset-y-0 right-0 left-0 md:left-72 z-40 bg-[#FDFBF7] flex flex-col overflow-hidden shadow-[-24px_0_60px_-30px_rgba(58,32,37,0.45)] border-l border-[#D8C19A]/50">
       {/* ========================================================== */}
       {/* TOP PROMINENT ACTION BAR                                   */}
       {/* ========================================================== */}
-      <div className="bg-[#F8F3EC] border-b border-[#D8C19A]/40 px-4 sm:px-8 py-4 shrink-0 shadow-2xs">
+      <div
+        className="bg-white/85 backdrop-blur-xl border-b border-[#D8C19A]/50 px-4 sm:px-8 py-3 sm:py-4 shrink-0 shadow-[0_8px_24px_-18px_rgba(58,32,37,0.4)]"
+        style={{ paddingTop: "max(0.75rem, env(safe-area-inset-top))" }}
+      >
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3 w-full">
           {/* Top row: Single clean Back Arrow button + Client info */}
           <div className="flex items-center justify-between sm:justify-start gap-3 w-full sm:w-auto">
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 min-w-0">
               {/* Single Back Arrow Button */}
               <button
                 onClick={onClose}
-                className="w-9 h-9 rounded-xl bg-white hover:bg-[#F1E7DC] text-[#3A2025] ring-1 ring-[#D8C19A]/60 flex items-center justify-center transition-all shadow-2xs hover:scale-105 active:scale-95 cursor-pointer shrink-0"
+                className="w-10 h-10 rounded-xl bg-white hover:bg-[#F1E7DC] text-[#3A2025] ring-1 ring-[#D8C19A]/70 flex items-center justify-center transition-all shadow-xs hover:scale-105 active:scale-95 cursor-pointer shrink-0"
                 aria-label="Back to Customer Directory"
                 title="Back to Customer Directory"
               >
                 <ArrowLeft className="w-4 h-4 text-[#6B2638]" />
               </button>
 
-              <span className="w-9 h-9 rounded-xl bg-[#6B2638] text-white flex items-center justify-center font-bold text-sm shadow-2xs shrink-0">
+              <span className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#7A2E40] to-[#521B27] text-[#F4E8D7] ring-2 ring-white flex items-center justify-center font-bold text-sm shadow-[0_6px_14px_-6px_rgba(107,38,56,0.7)] shrink-0">
                 {customer.name[0]}
               </span>
-              <div>
-                <div className="flex items-center gap-2">
-                  <h2 className="font-serif-display text-base sm:text-xl font-bold text-[#3A2025] truncate max-w-[180px] sm:max-w-sm">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 min-w-0">
+                  <h2 className="font-serif-display text-base sm:text-xl font-bold text-[#3A2025] truncate max-w-[45vw] sm:max-w-sm">
                     {customer.name}
                   </h2>
                   {customer.isRepeat && (
-                    <span className="text-[10px] bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded-full border border-amber-300 flex items-center gap-1">
+                    <span className="shrink-0 text-[10px] bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded-full border border-amber-300 flex items-center gap-1">
                       <Crown className="w-3 h-3 text-[#B08A57]" />
                       <span className="hidden sm:inline">Repeat Bride</span>
                     </span>
                   )}
                 </div>
-                <p className="text-xs text-[#7E5C30] flex items-center gap-2 mt-0.5 font-mono">
+                <p className="text-xs text-[#7E5C30] flex items-center gap-2 mt-0.5 font-mono truncate">
                   <span>{customer.mobile}</span>
                   {customer.city && <span>• {customer.city}</span>}
                 </p>
@@ -91,7 +94,7 @@ export default function CustomerDetailDrawer({
               href={`https://wa.me/${customer.mobile.replace(/[^0-9]/g, "")}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-atelier-whatsapp flex-1 sm:flex-none justify-center text-xs"
+              className="btn-atelier-whatsapp min-h-10 flex-1 sm:flex-none justify-center text-xs"
             >
               <MessageCircle className="w-4 h-4" />
               <span>WhatsApp</span>
@@ -99,7 +102,7 @@ export default function CustomerDetailDrawer({
 
             <a
               href={`tel:${customer.mobile}`}
-              className="btn-atelier-primary flex-1 sm:flex-none justify-center text-xs"
+              className="btn-atelier-primary min-h-10 flex-1 sm:flex-none justify-center text-xs"
             >
               <Phone className="w-4 h-4 text-[#D8C19A]" />
               <span>Call Bride</span>
@@ -113,13 +116,13 @@ export default function CustomerDetailDrawer({
       {/* ========================================================== */}
       <div
         data-lenis-prevent
-        className="flex-1 overflow-y-auto overscroll-contain px-4 sm:px-8 py-6 text-[#3A2025] touch-pan-y bg-[#FDFBF7]"
+        className="flex-1 overflow-y-auto overscroll-contain px-4 sm:px-8 py-5 sm:py-6 text-[#3A2025] touch-pan-y"
         style={{ WebkitOverflowScrolling: "touch" }}
       >
-        <div className="max-w-6xl mx-auto space-y-6">
+        <div className="lux-stagger max-w-6xl mx-auto space-y-4 sm:space-y-6">
           {/* Customer Lifetime Financial Summary Cards */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="p-4 rounded-2xl bg-white border border-[#D8C19A]/50 shadow-2xs">
+            <div className="lux-card p-4">
               <span className="text-[10px] text-[#7E5C30] font-bold uppercase tracking-wider block">
                 Total Orders
               </span>
@@ -132,7 +135,7 @@ export default function CustomerDetailDrawer({
               </span>
             </div>
 
-            <div className="p-4 rounded-2xl bg-white border border-[#D8C19A]/50 shadow-2xs">
+            <div className="lux-card p-4">
               <span className="text-[10px] text-[#7E5C30] font-bold uppercase tracking-wider block">
                 Lifetime Value
               </span>
@@ -142,7 +145,7 @@ export default function CustomerDetailDrawer({
               <span className="text-[10px] text-[#7E5C30] block mt-0.5">Total Billed</span>
             </div>
 
-            <div className="p-4 rounded-2xl bg-white border border-[#D8C19A]/50 shadow-2xs">
+            <div className="lux-card p-4">
               <span className="text-[10px] text-[#7E5C30] font-bold uppercase tracking-wider block">
                 Advance Paid
               </span>
@@ -152,7 +155,7 @@ export default function CustomerDetailDrawer({
               <span className="text-[10px] text-[#7E5C30] block mt-0.5">Deposited in Studio</span>
             </div>
 
-            <div className="p-4 rounded-2xl bg-[#3A2025] text-white shadow-2xs">
+            <div className="p-4 rounded-3xl text-white ring-1 ring-[#D8C19A]/30 shadow-[0_18px_40px_-20px_rgba(42,21,26,0.8)]" style={{ background: "radial-gradient(260px 180px at 100% 0%, rgba(176,138,87,0.35), transparent 60%), linear-gradient(160deg, #3A2025, #2A151A)" }}>
               <span className="text-[10px] text-[#D8C19A] font-bold uppercase tracking-wider block">
                 Outstanding Balance
               </span>
@@ -166,7 +169,7 @@ export default function CustomerDetailDrawer({
           </div>
 
           {/* Past Orders Ledger History */}
-          <div className="p-5 sm:p-6 rounded-3xl bg-white border border-[#D8C19A]/50 shadow-xs space-y-4">
+          <div className="lux-card p-4 sm:p-6 space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-[#D8C19A]/30">
               <div>
                 <h3 className="font-serif-display text-lg font-bold text-[#3A2025]">

@@ -31,9 +31,9 @@ export default function DashboardTab({
   const pendingDeliveries = enquiries.filter((e) => e.deliveryDate && e.status !== "completed");
 
   return (
-    <div className="space-y-8 max-w-7xl mx-auto">
+    <div className="space-y-5 sm:space-y-8 max-w-7xl mx-auto">
       {/* Quick Stat Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+      <div className="lux-stagger grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
         <MetricCard
           title="Total Revenue"
           value={`₹${metrics.monthlyRevenue.toLocaleString("en-IN")}`}
@@ -66,11 +66,11 @@ export default function DashboardTab({
       </div>
 
       {/* Delivery Timeline & Urgent Action Card */}
-      <div className="grid lg:grid-cols-3 gap-6">
+      <div className="lux-stagger grid lg:grid-cols-3 gap-5 sm:gap-6">
         {/* Left 2 Cols: Urgent Delivery Tracker */}
-        <div className="lg:col-span-2 bg-[#FFFFFF] rounded-3xl p-6 ring-1 ring-[#D8C19A]/60 shadow-sm border border-[#D8C19A]/30">
-          <div className="flex items-center justify-between pb-4 border-b border-[#D8C19A]/30">
-            <div>
+        <div className="lg:col-span-2 lg:self-start lux-card p-4 sm:p-6 min-w-0">
+          <div className="flex items-start justify-between gap-3 pb-4 border-b border-[#D8C19A]/30">
+            <div className="min-w-0">
               <h3 className="font-serif-display text-lg font-bold text-[#3A2025]">
                 Critical Delivery Pipeline
               </h3>
@@ -80,9 +80,9 @@ export default function DashboardTab({
             </div>
             <button
               onClick={onShowTodayDeliveries}
-              className="text-xs font-semibold text-[#6B2638] hover:underline"
+              className="shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold text-[#6B2638] bg-[#6B2638]/[0.06] ring-1 ring-[#6B2638]/15 hover:bg-[#6B2638]/10 transition"
             >
-              View All Orders →
+              All orders →
             </button>
           </div>
 
@@ -95,26 +95,26 @@ export default function DashboardTab({
                 return (
                   <div
                     key={order.id}
-                    className={`p-4 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all ${
+                    className={`lux-press p-3.5 sm:p-4 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-l-4 ${
                       isToday
-                        ? "bg-red-50 ring-1 ring-red-200 border-l-4 border-l-red-500"
-                        : "bg-[#F8F3EC]/60 ring-1 ring-[#D8C19A]/40"
+                        ? "bg-red-50/90 ring-1 ring-red-200 border-l-red-500"
+                        : "bg-white/70 ring-1 ring-[#D8C19A]/45 border-l-[#B08A57] shadow-[0_6px_16px_-12px_rgba(58,32,37,0.35)]"
                     }`}
                   >
-                    <div className="flex items-center gap-3">
-                      <span className="w-10 h-10 rounded-full bg-white ring-1 ring-[#D8C19A] flex items-center justify-center text-sm font-bold shadow-xs">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className="w-10 h-10 shrink-0 rounded-full bg-gradient-to-br from-[#7A2E40] to-[#521B27] text-[#F4E8D7] ring-2 ring-white flex items-center justify-center text-sm font-bold shadow-[0_4px_10px_-4px_rgba(107,38,56,0.6)]">
                         {order.name[0]}
                       </span>
-                      <div>
-                        <h4 className="text-sm font-bold text-[#3A2025] flex items-center gap-2">
-                          <span>{order.name}</span>
+                      <div className="min-w-0">
+                        <h4 className="text-sm font-bold text-[#3A2025] flex items-center gap-2 min-w-0">
+                          <span className="truncate">{order.name}</span>
                           {isToday && (
-                            <span className="text-[10px] bg-red-600 text-white px-2 py-0.5 rounded-full font-bold animate-pulse">
+                            <span className="shrink-0 text-[10px] bg-red-600 text-white px-2 py-0.5 rounded-full font-bold animate-pulse">
                               DUE TODAY
                             </span>
                           )}
                         </h4>
-                        <p className="text-xs text-[#7E5C30]">
+                        <p className="text-xs text-[#7E5C30] truncate">
                           {order.workType} • Function: {order.functionDate || "Not set"}
                         </p>
                       </div>
@@ -131,7 +131,7 @@ export default function DashboardTab({
                       </div>
                       <button
                         onClick={() => onOpenOrder(order)}
-                        className="px-3 py-1.5 rounded-xl bg-white text-[#6B2638] text-xs font-semibold ring-1 ring-[#D8C19A] hover:bg-[#6B2638] hover:text-white transition-all shadow-xs"
+                        className="btn-atelier-gold min-h-10"
                       >
                         View Order
                       </button>
@@ -149,9 +149,9 @@ export default function DashboardTab({
         </div>
 
         {/* Right Col: Quick Atelier Actions & Summary */}
-        <div className="space-y-6">
+        <div className="space-y-5 sm:space-y-6">
           {/* Gallery Quick Card */}
-          <div className="bg-[#FFFFFF] rounded-3xl p-6 ring-1 ring-[#D8C19A]/60 shadow-sm border border-[#D8C19A]/30 flex flex-col justify-between">
+          <div className="lux-card lux-tilt p-5 sm:p-6 flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between">
                 <div className="w-10 h-10 rounded-2xl bg-[#6B2638]/10 text-[#6B2638] flex items-center justify-center"><ImageIcon className="w-5 h-5" /></div>
@@ -169,14 +169,14 @@ export default function DashboardTab({
 
             <button
               onClick={() => onSelectTab("gallery")}
-              className="mt-6 w-full btn-atelier-primary justify-center text-xs"
+              className="mt-6 w-full btn-atelier-primary min-h-11 justify-center text-xs"
             >
               Manage Live Photos & Pricing →
             </button>
           </div>
 
           {/* Customer CRM Quick Card */}
-          <div className="bg-[#FFFFFF] rounded-3xl p-6 ring-1 ring-[#D8C19A]/60 shadow-sm border border-[#D8C19A]/30">
+          <div className="lux-card lux-tilt p-5 sm:p-6">
             <div className="flex items-center justify-between">
               <div className="w-10 h-10 rounded-2xl bg-[#0F7A6C]/10 text-[#0F7A6C] flex items-center justify-center"><Users className="w-5 h-5" /></div>
               <span className="text-xs font-bold text-[#0F7A6C] bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
@@ -192,7 +192,7 @@ export default function DashboardTab({
 
             <button
               onClick={() => onSelectTab("customers")}
-              className="mt-5 w-full btn-atelier-gold justify-center text-xs"
+              className="mt-5 w-full btn-atelier-gold min-h-11 justify-center text-xs"
             >
               Open Customer CRM →
             </button>

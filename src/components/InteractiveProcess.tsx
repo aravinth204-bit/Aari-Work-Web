@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 import { site } from "@/lib/site";
 import { useMounted } from "@/lib/use-mounted";
 import { useFocusTrap } from "@/lib/use-focus-trap";
+import { lockScroll, unlockScroll } from "@/lib/scroll-lock";
 import SmartVideo from "@/components/SmartVideo";
 
 export interface StepItem {
@@ -26,31 +27,31 @@ export const processSteps: StepItem[] = [
     n: "01",
     t: "Design Selection",
     sub: "Browse & Choose",
-    d: "Gallery-ல் உள்ள டிசைன் அல்லது உங்கள் Instagram / Pinterest reference photo-வை Select பண்ணுங்க.",
+    d: "Pick a design from our gallery, or share your own Instagram / Pinterest reference photo.",
     mediaType: "video",
     mediaSrc: "/videos/step-1.mp4",
     poster: "/images/hero_aari_work.jpg",
     badge: "Step 01 • Design Choice",
     icon: "📱",
-    highlightText: "Ungalukku pidicha reference photo thandha, adhe maari exact-a panni tharom!",
+    highlightText: "Share a reference photo you love and we will recreate it to the detail.",
   },
   {
     n: "02",
     t: "Exact Measurement",
     sub: "In-Shop or WhatsApp",
-    d: "Studio-க்கு நேரில் வரலாம் அல்லது எங்கள் WhatsApp Measurement Chart மூலமாக துல்லியமான அளவுகள் தரலாம்.",
+    d: "Visit our studio for measurements, or send them accurately using our WhatsApp measurement chart.",
     mediaType: "video",
     mediaSrc: "/videos/step-2.mp4",
     poster: "/images/process-step-2-poster.webp",
     badge: "Step 02 • Precision Fit",
     icon: "📏",
-    highlightText: "100% Perfect fitting guarantee - Local customers-ku oru trial free!",
+    highlightText: "Perfect-fit promise, with a free trial fitting for local customers.",
   },
   {
     n: "03",
     t: "Artisan Handcrafted",
     sub: "Live Photo Updates",
-    d: "அனுபவம் வாய்ந்த கலைஞர்கள் கையால் நுணுக்கமாக தைப்பார்கள். WhatsApp-ல் Work Progress Photo Updates அனுப்புவோம்.",
+    d: "Experienced artisans hand-stitch every detail, and we send work-in-progress photos on WhatsApp.",
     mediaType: "video",
     mediaSrc: "/videos/step-3.mp4",
     poster: "/images/Img-1.webp",
@@ -62,7 +63,7 @@ export const processSteps: StepItem[] = [
     n: "04",
     t: "Trial & Safe Delivery",
     sub: "On-Time Doorstep",
-    d: "Trial + Finishing முடித்து உங்கள் தேவைப்படும் தேதிக்கு On-time direct delivery அல்லது Courier வசதி.",
+    d: "After the trial and final finishing, we deliver on your date, in person or by courier.",
     mediaType: "video",
     mediaSrc: "/videos/step-4.mp4",
     poster: "/images/hero_aari_artisan.webp",
@@ -85,17 +86,13 @@ export default function InteractiveProcess() {
 
   useFocusTrap(dialogRef, modalStepIndex !== null, closeProcessModal);
 
-  // Lock body scroll when process modal is open
+  // Lock page scroll (including the Lenis smooth scroller) while the modal is open
+  const modalOpen = modalStepIndex !== null;
   useEffect(() => {
-    if (modalStepIndex !== null) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [modalStepIndex]);
+    if (!modalOpen) return;
+    lockScroll();
+    return unlockScroll;
+  }, [modalOpen]);
 
   // Auto-play step timer for desktop preview. Pauses on hover, while the modal
   // is open, when the visitor turns it off, and for reduced-motion visitors.
@@ -338,6 +335,7 @@ export default function InteractiveProcess() {
           aria-modal="true"
           aria-label={`Process step ${processSteps[modalStepIndex].n}: ${processSteps[modalStepIndex].t}`}
           tabIndex={-1}
+          data-lenis-prevent
           onClick={(e) => {
             if (e.target === e.currentTarget) closeProcessModal();
           }}
