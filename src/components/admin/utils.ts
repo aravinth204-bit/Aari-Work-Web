@@ -111,7 +111,7 @@ export function generateWhatsAppMessage(order: EnquiryRecord, stage: string): st
   let msg = "";
 
   if (stage === "in_progress") {
-    msg = `Vanakkam ${brideName} garu! 🧵 Your bridal blouse (${work}) is now on our wooden frame and stitching is actively in progress at Tales by Threads Studio. We will share live progress photos soon! ✨`;
+    msg = `Vanakkam ${brideName}! 🧵 Your bridal blouse (${work}) is now on our wooden frame and stitching is actively in progress at Tales by Threads Studio. We will share live progress photos soon! ✨`;
   } else if (stage === "fitting_fixed") {
     msg = `Vanakkam ${brideName}! 👗 Your ${work} embroidery is ready for trial fitting. Kindly let us know a convenient time to visit our Gobichettipalayam studio or for courier trial.`;
   } else if (stage === "completed") {

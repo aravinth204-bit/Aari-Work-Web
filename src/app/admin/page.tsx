@@ -13,6 +13,7 @@ import CustomersTab from "@/components/admin/CustomersTab";
 import GalleryTab from "@/components/admin/GalleryTab";
 import RevenueTab from "@/components/admin/RevenueTab";
 import CreateOrderModal from "@/components/admin/CreateOrderModal";
+import { MobileTabBar, useAdminTilt } from "@/components/admin/premium";
 import {
   ADMIN_TABS,
   statusOptions,
@@ -40,10 +41,20 @@ const TAB_TITLES: Record<AdminTab, string> = {
   revenue: "Financial Analytics",
 };
 
+// Phone header: one short line that never wraps.
+const TAB_SHORT_TITLES: Record<AdminTab, string> = {
+  dashboard: "Overview",
+  orders: "Orders",
+  customers: "Clients",
+  gallery: "Gallery",
+  revenue: "Revenue",
+};
+
 export default function AdminPage() {
   const [session, setSession] = useState<SessionState>("checking");
   const [activeTab, setActiveTab] = useState<AdminTab>("dashboard");
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  useAdminTilt();
 
   // Orders
   const [enquiries, setEnquiries] = useState<EnquiryRecord[]>([]);
@@ -147,6 +158,7 @@ export default function AdminPage() {
     setActiveTab(tab);
     localStorage.setItem("aari_admin_tab", tab);
     window.location.hash = tab;
+    window.scrollTo({ top: 0 });
   }
 
   async function handleLogin(token: string) {
@@ -264,7 +276,7 @@ export default function AdminPage() {
   // Screens
   // -------------------------------------------------------------
   if (session === "checking") {
-    return <div className="min-h-screen bg-[#F8F3EC]" aria-busy="true" />;
+    return <div className="lux-admin min-h-screen" aria-busy="true" />;
   }
 
   if (session === "loggedOut") {
@@ -272,7 +284,7 @@ export default function AdminPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F8F3EC] flex flex-col md:flex-row text-[#3A2025]">
+    <div className="lux-admin min-h-screen flex flex-col md:flex-row text-[#3A2025]">
       <AdminSidebar
         activeTab={activeTab}
         isOpen={isMobileMenuOpen}
@@ -286,18 +298,22 @@ export default function AdminPage() {
 
       <div className="flex-1 md:pl-72 flex flex-col min-h-screen min-w-0 overflow-x-hidden">
         {/* Top Navbar */}
-        <header className="sticky top-0 z-30 bg-[#FFFFFF]/90 backdrop-blur-md border-b border-[#D8C19A]/40 px-4 sm:px-8 py-3.5 flex items-center justify-between">
-          <div className="flex items-center gap-3">
+        <header
+          className="sticky top-0 z-30 bg-white/75 backdrop-blur-xl border-b border-[#D8C19A]/50 shadow-[0_8px_24px_-18px_rgba(58,32,37,0.35)] px-4 sm:px-8 py-3 sm:py-3.5 flex items-center justify-between gap-3"
+          style={{ paddingTop: "max(0.75rem, env(safe-area-inset-top))" }}
+        >
+          <div className="flex items-center gap-3 min-w-0">
             <button
               onClick={() => setIsMobileMenuOpen(true)}
-              className="md:hidden p-2 rounded-xl bg-[#F8F3EC] text-[#3A2025] ring-1 ring-[#D8C19A] hover:bg-[#F1E7DC]"
+              className="md:hidden shrink-0 w-10 h-10 flex items-center justify-center rounded-xl bg-white text-[#3A2025] ring-1 ring-[#D8C19A] shadow-xs active:scale-95 transition"
               aria-label="Open menu"
             >
               <Menu className="w-5 h-5" />
             </button>
-            <div>
-              <h1 className="font-serif-display text-xl sm:text-2xl font-bold text-[#3A2025] capitalize">
-                {TAB_TITLES[activeTab]}
+            <div className="min-w-0">
+              <h1 className="font-serif-display text-xl sm:text-2xl font-bold text-[#3A2025] truncate">
+                <span className="sm:hidden">{TAB_SHORT_TITLES[activeTab]}</span>
+                <span className="hidden sm:inline">{TAB_TITLES[activeTab]}</span>
               </h1>
               <p className="text-[11px] text-[#7E5C30] font-medium hidden sm:block">
                 {activeTab === "customers"
@@ -307,26 +323,36 @@ export default function AdminPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
-            <button onClick={() => setIsCreateOrderOpen(true)} className="btn-atelier-primary">
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+            <button
+              onClick={() => setIsCreateOrderOpen(true)}
+              className="btn-atelier-primary min-h-10 !px-3 sm:!px-4"
+              aria-label="New walk-in order"
+            >
               <Plus className="w-4 h-4 text-[#D8C19A]" />
               <span className="hidden sm:inline">New Walk-in Order</span>
             </button>
 
-            <button onClick={loadAll} className="btn-atelier-subtle" title="Refresh Records">
-              <RefreshCw className="w-3.5 h-3.5 text-[#B08A57]" />
+            <button
+              onClick={loadAll}
+              className="btn-atelier-subtle min-h-10 !px-3"
+              title="Refresh Records"
+              aria-label="Refresh records"
+            >
+              <RefreshCw className={`w-4 h-4 text-[#B08A57] ${loading ? "animate-spin" : ""}`} />
               <span className="hidden sm:inline">Sync DB</span>
             </button>
           </div>
         </header>
 
         {error && (
-          <p className="mx-4 sm:mx-8 mt-4 text-xs text-red-600 bg-red-50 p-3 rounded-xl border border-red-200 font-medium">
+          <p role="alert" className="lux-rise mx-4 sm:mx-8 mt-4 text-xs text-red-700 bg-red-50/90 p-3 rounded-2xl border border-red-200 font-medium">
             {error}
           </p>
         )}
 
-        <main className="p-4 sm:p-8 flex-1">
+        {/* Bottom padding on phones keeps the last card clear of the tab bar */}
+        <main className="px-4 pt-4 pb-28 sm:px-8 sm:pt-8 md:pb-10 flex-1">
           {activeTab === "dashboard" && (
             <DashboardTab
               enquiries={enquiries}
@@ -381,6 +407,12 @@ export default function AdminPage() {
           {activeTab === "revenue" && <RevenueTab enquiries={enquiries} metrics={metrics} />}
         </main>
       </div>
+
+      <MobileTabBar
+        activeTab={activeTab}
+        ordersBadge={metrics.todayDeliveriesCount + metrics.overdueDeliveriesCount}
+        onSelectTab={switchTab}
+      />
 
       <CreateOrderModal
         open={isCreateOrderOpen}

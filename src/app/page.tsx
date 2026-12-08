@@ -117,31 +117,42 @@ export default function Home() {
           </svg>
         </div>
 
-        <div className="relative z-10 mx-auto max-w-6xl px-4 grid lg:grid-cols-2 gap-10 items-start">
-          <Reveal>
+        <div className="relative z-10 mx-auto max-w-3xl px-4">
+          <Reveal className="text-center">
             <span className="text-xs font-medium tracking-[0.16em] text-gold-deep">Get in touch</span>
             <h2 className="font-serif-display text-3xl md:text-4xl text-[#3A2025] mt-2">Book your blouse</h2>
-            <p className="mt-4 text-[#3A2025]/80 leading-relaxed max-w-md">
-               To order Your Blouse or Get Enquiry fill your Details here.
+            <p className="mx-auto mt-4 max-w-xl text-[#3A2025]/80 leading-relaxed">
+              Tell us your function date and the design you have in mind. We will reply within 24
+              hours with design ideas and a price.
             </p>
-            <div className="mt-8 space-y-3 text-sm text-[#3A2025]">
-              <p><a href={`tel:${site.phone}`} className="underline hover:text-[#6B2638]">{site.phoneDisplay}</a></p>
-              <p>{site.address}</p>
-              {/* <p>{site.timings}</p> */}
-            </div>
-            {/* <div className="mt-6 overflow-hidden rounded-2xl ring-1 ring-[#D8C19A] shadow-sm">
-              <iframe
-                title={`${site.name} location map`}
-                src={site.mapEmbed}
-                width="100%"
-                height="220"
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                className="block w-full border-0"
-              />
-            </div> */}
+            <ul className="mt-6 flex flex-wrap items-center justify-center gap-2.5 text-sm text-[#3A2025]">
+              <li>
+                <a
+                  href={`tel:${site.phone}`}
+                  className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 ring-1 ring-[#D8C19A] shadow-xs hover:text-[#6B2638] hover:ring-[#B08A57] transition"
+                >
+                  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 0 1-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 0 0-1.091-.852H4.5A2.25 2.25 0 0 0 2.25 4.5v2.25Z" />
+                  </svg>
+                  <span>{site.phoneDisplay}</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href={`https://wa.me/${site.whatsapp}?text=${encodeURIComponent("Hi, I need aari work details")}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full bg-whatsapp px-4 py-2 text-white shadow-xs hover:bg-whatsapp-hover transition"
+                >
+                  <span>WhatsApp us</span>
+                </a>
+              </li>
+            </ul>
+            <p className="mt-4 text-xs text-[#3A2025]/70">
+              {site.address} · {site.timings}
+            </p>
           </Reveal>
-          <Reveal delay={100}>
+          <Reveal delay={100} className="mt-10 text-left">
             <EnquiryForm />
           </Reveal>
         </div>
@@ -188,6 +199,7 @@ export default function Home() {
             </div>
             <p className="mt-3 text-sm text-[#F8F3EC]/80 leading-relaxed">{site.tagline} in {site.city}.</p>
             <div className="mt-4 flex items-center gap-3">
+              {site.instagram && (
               <a
                 href={site.instagram}
                 target="_blank"
@@ -200,6 +212,7 @@ export default function Home() {
                 </svg>
                 <span>Instagram</span>
               </a>
+              )}
               <a
                 href={`https://wa.me/${site.whatsapp}`}
                 target="_blank"

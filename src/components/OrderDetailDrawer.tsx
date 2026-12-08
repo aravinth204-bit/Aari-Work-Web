@@ -78,37 +78,40 @@ export default function OrderDetailDrawer({
   const currentStatusObj = statusOptions.find((s) => s.key === (formData.status || order.status)) || statusOptions[0];
 
   return (
-    <div className="fixed inset-y-0 right-0 left-0 md:left-72 z-40 bg-[#FFFFFF] flex flex-col overflow-hidden animate-fade-in shadow-2xl border-l border-[#D8C19A]/40">
+    <div className="lux-drawer-in fixed inset-y-0 right-0 left-0 md:left-72 z-40 bg-[#FDFBF7] flex flex-col overflow-hidden shadow-[-24px_0_60px_-30px_rgba(58,32,37,0.45)] border-l border-[#D8C19A]/50">
       {/* Main Full-Page Order Dossier Container */}
-      <div data-lenis-prevent className="relative w-full h-full bg-[#FFFFFF] flex flex-col justify-between overflow-hidden">
+      <div data-lenis-prevent className="relative w-full h-full flex flex-col justify-between overflow-hidden">
         {/* ========================================================== */}
         {/* TOP PROMINENT ACTION BAR                                   */}
         {/* ========================================================== */}
-        <div className="bg-[#F8F3EC] border-b border-[#D8C19A]/40 px-3.5 sm:px-8 py-3 shrink-0 shadow-2xs">
+        <div
+          className="bg-white/85 backdrop-blur-xl border-b border-[#D8C19A]/50 px-3.5 sm:px-8 py-3 shrink-0 shadow-[0_8px_24px_-18px_rgba(58,32,37,0.4)]"
+          style={{ paddingTop: "max(0.75rem, env(safe-area-inset-top))" }}
+        >
           <div className="max-w-6xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3 w-full">
             {/* Top row: Single clean Back Arrow button + Order info */}
             <div className="flex items-center justify-between sm:justify-start gap-3 w-full sm:w-auto">
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 min-w-0">
                 {/* Single Back Arrow Button (clean & intuitive across mobile & desktop) */}
                 <button
                   onClick={onClose}
-                  className="w-9 h-9 rounded-xl bg-white hover:bg-[#F1E7DC] text-[#3A2025] ring-1 ring-[#D8C19A]/60 flex items-center justify-center transition-all shadow-2xs hover:scale-105 active:scale-95 cursor-pointer shrink-0"
+                  className="w-10 h-10 rounded-xl bg-white hover:bg-[#F1E7DC] text-[#3A2025] ring-1 ring-[#D8C19A]/70 flex items-center justify-center transition-all shadow-xs hover:scale-105 active:scale-95 cursor-pointer shrink-0"
                   aria-label="Back to Orders Hub"
                   title="Back to Orders Hub"
                 >
                   <ArrowLeft className="w-4 h-4 text-[#6B2638]" />
                 </button>
 
-                <div>
+                <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#3A2025] text-[#D8C19A]">
+                    <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded-full bg-gradient-to-r from-[#3A2025] to-[#5A2A35] text-[#E9D3AC] ring-1 ring-[#D8C19A]/40">
                       ORD-#{order.id}
                     </span>
                     <span className="text-[11px] text-[#7E5C30]">
                       {new Date(order.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
                     </span>
                   </div>
-                  <h2 className="font-serif-display text-base sm:text-xl font-bold text-[#3A2025] leading-tight truncate max-w-[200px] sm:max-w-sm">
+                  <h2 className="font-serif-display text-base sm:text-xl font-bold text-[#3A2025] leading-tight truncate max-w-[60vw] sm:max-w-sm">
                     {order.name}
                   </h2>
                 </div>
@@ -118,7 +121,8 @@ export default function OrderDetailDrawer({
               <div className="sm:hidden">
                 <button
                   onClick={() => setIsEditing(!isEditing)}
-                  className={`p-2 rounded-xl text-xs font-bold transition-all border flex items-center justify-center cursor-pointer shadow-xs ${
+                  aria-label={isEditing ? "Exit edit" : "Edit order details"}
+                  className={`w-10 h-10 rounded-xl text-xs font-bold transition-all border flex items-center justify-center cursor-pointer shadow-xs active:scale-95 ${
                     isEditing
                       ? "bg-[#6B2638] text-white border-[#D8C19A]"
                       : "bg-white text-[#3A2025] border-[#D8C19A]/60"
@@ -135,7 +139,7 @@ export default function OrderDetailDrawer({
               {/* 1. Print Bill */}
               <button
                 onClick={() => onPrint({ ...order, ...formData } as EnquiryRecord)}
-                className="btn-atelier-gold flex-1 sm:flex-none justify-center text-xs"
+                className="btn-atelier-gold min-h-10 flex-1 sm:flex-none justify-center text-xs"
                 title="Print Official Boutique Bill & Measurements Slip"
               >
                 <Printer className="w-4 h-4 text-[#B08A57]" />
@@ -147,7 +151,7 @@ export default function OrderDetailDrawer({
                 href={generateWhatsAppUrl(order, formData.status || order.status)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-atelier-whatsapp flex-1 sm:flex-none justify-center text-xs"
+                className="btn-atelier-whatsapp min-h-10 flex-1 sm:flex-none justify-center text-xs"
                 title="Send WhatsApp Status Update to Bride"
               >
                 <MessageCircle className="w-4 h-4" />
@@ -175,10 +179,10 @@ export default function OrderDetailDrawer({
         {/* ========================================================== */}
         {/* SCROLLABLE ORDER DOSSIER BODY                              */}
         {/* ========================================================== */}
-        <div data-lenis-prevent className="flex-1 overflow-y-auto overscroll-contain px-4 sm:px-8 py-6 text-[#3A2025] touch-pan-y bg-[#FDFBF7]" style={{ WebkitOverflowScrolling: "touch" }}>
-        <div className="max-w-6xl mx-auto space-y-6">
+        <div data-lenis-prevent className="flex-1 overflow-y-auto overscroll-contain px-4 sm:px-8 py-5 sm:py-6 text-[#3A2025] touch-pan-y" style={{ WebkitOverflowScrolling: "touch" }}>
+        <div className="lux-stagger max-w-6xl mx-auto space-y-4 sm:space-y-6">
           {/* Status & Muhurtham Banner */}
-          <div className="grid grid-cols-2 gap-3 p-4 rounded-2xl bg-[#F8F3EC] border border-[#D8C19A]/50">
+          <div className="lux-card grid grid-cols-2 gap-3 p-4">
             <div>
               <span className="text-[10px] text-[#7E5C30] uppercase font-bold tracking-wider block">
                 Production Stage
@@ -222,7 +226,7 @@ export default function OrderDetailDrawer({
           </div>
 
           {/* Accounts & Settlement Card */}
-          <div className="p-4 rounded-2xl bg-[#3A2025] text-white space-y-3">
+          <div className="p-4 rounded-3xl text-white space-y-3 ring-1 ring-[#D8C19A]/30 shadow-[0_18px_40px_-20px_rgba(42,21,26,0.8)]" style={{ background: "radial-gradient(320px 200px at 100% 0%, rgba(176,138,87,0.35), transparent 60%), linear-gradient(160deg, #3A2025, #2A151A)" }}>
             <div className="flex items-center justify-between pb-2 border-b border-white/10">
               <span className="text-xs uppercase font-bold tracking-wider text-[#D8C19A]">
                 Billing & Accounts
@@ -275,7 +279,7 @@ export default function OrderDetailDrawer({
           </div>
 
           {/* Bride Contact Information */}
-          <div className="p-4 rounded-2xl border border-[#D8C19A]/40 bg-white space-y-3">
+          <div className="lux-card p-4 space-y-3">
             <h4 className="text-xs font-bold uppercase tracking-wider text-[#7E5C30] pb-2 border-b border-[#D8C19A]/20">
               Bride & Event Information
             </h4>
@@ -352,7 +356,7 @@ export default function OrderDetailDrawer({
           </div>
 
           {/* Blouse Craft & Embroidery Work Details */}
-          <div className="p-4 rounded-2xl border border-[#D8C19A]/40 bg-white space-y-3">
+          <div className="lux-card p-4 space-y-3">
             <h4 className="text-xs font-bold uppercase tracking-wider text-[#7E5C30] pb-2 border-b border-[#D8C19A]/20">
               Blouse Work & Craft Category
             </h4>
@@ -416,7 +420,7 @@ export default function OrderDetailDrawer({
           </div>
 
           {/* Measurements Specifications */}
-          <div className="p-4 rounded-2xl border border-[#D8C19A]/40 bg-white space-y-3">
+          <div className="lux-card p-4 space-y-3">
             <h4 className="text-xs font-bold uppercase tracking-wider text-[#7E5C30] flex items-center justify-between pb-2 border-b border-[#D8C19A]/20">
               <span className="flex items-center gap-1.5"><Scissors className="w-3.5 h-3.5 text-[#B08A57]" /> Tailoring Blouse Measurements</span>
               <span className="text-[10px] text-[#7E5C30]/70 font-mono">Unit: Inches (”)</span>
@@ -584,12 +588,15 @@ export default function OrderDetailDrawer({
         {/* BOTTOM SAVE BAR (When Editing)                             */}
         {/* ========================================================== */}
         {isEditing && (
-          <div className="p-4 bg-[#F8F3EC] border-t border-[#D8C19A]/40 shrink-0 shadow-lg">
+          <div
+            className="lux-rise px-4 pt-3 bg-white/90 backdrop-blur-xl border-t border-[#D8C19A]/50 shrink-0 shadow-[0_-10px_30px_-16px_rgba(58,32,37,0.4)]"
+            style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
+          >
           <div className="max-w-6xl mx-auto flex items-center justify-between gap-3 w-full">
             <button
               type="button"
               onClick={() => setIsEditing(false)}
-              className="btn-atelier-subtle"
+              className="btn-atelier-subtle min-h-11"
             >
               Cancel Edit
             </button>
@@ -597,7 +604,7 @@ export default function OrderDetailDrawer({
               type="button"
               disabled={isSaving}
               onClick={handleSave}
-              className="btn-atelier-primary disabled:opacity-50"
+              className="btn-atelier-primary min-h-11 flex-1 sm:flex-none disabled:opacity-50"
             >
               <Save className="w-4 h-4 text-[#D8C19A]" />
               <span>{isSaving ? "Saving..." : "Save Order Changes"}</span>

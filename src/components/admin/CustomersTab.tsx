@@ -24,21 +24,25 @@ export default function CustomersTab({
   onOpenCustomer: (customer: CustomerProfile) => void;
 }) {
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
+    <div className="space-y-4 sm:space-y-6 max-w-7xl mx-auto">
       {/* Filter & Live Search Bar */}
-      <div className="bg-[#FFFFFF] rounded-3xl p-4 sm:p-5 ring-1 ring-[#D8C19A]/60 shadow-xs flex flex-col xl:flex-row gap-3 sm:gap-4 justify-between items-stretch xl:items-center">
-        <div className="w-full xl:w-72 relative shrink-0">
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Search bride name, mobile, city..."
-            className="w-full pl-9 pr-4 py-2 rounded-xl bg-[#F8F3EC]/50 border border-[#D8C19A] text-xs text-[#3A2025] placeholder:text-[#3A2025]/50 focus:outline-none focus:ring-2 focus:ring-[#B08A57]"
-          />
-          <Search className="absolute left-3 top-2.5 w-4 h-4 text-[#7E5C30]/70" />
+      <div className="lux-card lux-rise relative z-10 p-3 sm:p-5 flex flex-col xl:flex-row gap-3 sm:gap-4 justify-between items-stretch xl:items-center">
+        <div className="flex items-center gap-2 shrink-0">
+          <div className="relative flex-1 xl:w-72 xl:flex-none">
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => onSearchChange(e.target.value)}
+              placeholder="Search name, mobile, city..."
+              aria-label="Search"
+              className="lux-input pl-10 pr-4 py-2.5 text-xs"
+            />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#7E5C30]/70" />
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        {/* Phones: one swipeable row of filters; wraps on bigger screens */}
+        <div className="lux-scroll-x -mx-3 px-3 sm:mx-0 sm:px-0 flex flex-nowrap sm:flex-wrap overflow-x-auto sm:overflow-visible items-center gap-2 pb-0.5">
           <FilterPill
             label={`All Brides (${allCustomers.length})`}
             active={typeFilter === "all"}
@@ -63,7 +67,7 @@ export default function CustomersTab({
       </div>
 
       {/* DESKTOP TABLE VIEW */}
-      <div className="hidden md:block bg-[#FFFFFF] rounded-3xl p-6 ring-1 ring-[#D8C19A]/60 shadow-xs">
+      <div className="hidden md:block lux-card lux-rise p-6">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
@@ -163,7 +167,7 @@ export default function CustomersTab({
       </div>
 
       {/* MOBILE CARDS VIEW */}
-      <div className="grid md:hidden grid-cols-1 gap-4">
+      <div className="grid md:hidden grid-cols-1 gap-3 lux-stagger">
         {customers.map((client) => {
           const totalSpent = client.totalSpent || 0;
           const totalAdv = client.orders.reduce((sum, o) => sum + (o.advanceAmount || 0), 0);
@@ -173,26 +177,26 @@ export default function CustomersTab({
             <div
               key={client.mobile}
               onClick={() => onOpenCustomer(client)}
-              className="bg-[#FFFFFF] rounded-2xl p-5 ring-1 ring-[#D8C19A]/60 shadow-xs cursor-pointer active:scale-[0.99] transition-all"
+              className="lux-card lux-press p-4 cursor-pointer"
             >
               <div className="flex items-start justify-between">
-                <div className="flex items-center gap-3">
-                  <span className="w-10 h-10 rounded-xl bg-[#6B2638] text-white flex items-center justify-center text-sm font-bold shadow-2xs">
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className="w-11 h-11 shrink-0 rounded-2xl bg-gradient-to-br from-[#7A2E40] to-[#521B27] text-[#F4E8D7] ring-2 ring-white flex items-center justify-center text-sm font-bold shadow-[0_6px_14px_-6px_rgba(107,38,56,0.7)]">
                     {client.name[0]}
                   </span>
-                  <div>
-                    <h4 className="font-serif-display text-base font-bold text-[#3A2025] flex items-center gap-1.5">
-                      <span>{client.name}</span>
+                  <div className="min-w-0">
+                    <h4 className="font-serif-display text-base font-bold text-[#3A2025] flex items-center gap-1.5 min-w-0">
+                      <span className="truncate">{client.name}</span>
                       {client.isRepeat && (
                         <Crown className="w-3.5 h-3.5 text-[#B08A57]" />
                       )}
                     </h4>
-                    <p className="text-xs text-[#7E5C30]">{client.city} • <span className="font-mono">{client.mobile}</span></p>
+                    <p className="text-xs text-[#7E5C30] truncate">{client.city ? `${client.city} • ` : ""}<span className="font-mono">{client.mobile}</span></p>
                   </div>
                 </div>
               </div>
 
-              <div className="mt-3.5 p-3 rounded-xl bg-[#F8F3EC]/50 border border-[#D8C19A]/30 grid grid-cols-2 gap-2 text-xs">
+              <div className="mt-3.5 p-3 rounded-2xl bg-[#FBF6EE] ring-1 ring-[#D8C19A]/40 grid grid-cols-2 gap-2 text-xs">
                 <div>
                   <div className="text-[10px] text-[#7E5C30] uppercase">Orders</div>
                   <div className="font-bold text-[#3A2025]">{client.orders.length} orders</div>
@@ -217,7 +221,7 @@ export default function CustomersTab({
                 <button
                   type="button"
                   onClick={() => onOpenCustomer(client)}
-                  className="flex-1 btn-atelier-primary !py-2 text-xs"
+                  className="flex-1 btn-atelier-primary min-h-10 text-xs"
                 >
                   View Details →
                 </button>
@@ -225,15 +229,17 @@ export default function CustomersTab({
                   href={`https://wa.me/${client.mobile.replace(/[^0-9]/g, "")}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="p-2 rounded-xl bg-emerald-600 text-white shadow-xs"
+                  className="w-10 h-10 shrink-0 flex items-center justify-center rounded-xl bg-emerald-600 text-white shadow-xs active:scale-95 transition"
                   title="WhatsApp"
+                  aria-label={`WhatsApp ${client.name}`}
                 >
                   <MessageCircle className="w-4 h-4" />
                 </a>
                 <a
                   href={`tel:${client.mobile}`}
-                  className="p-2 rounded-xl bg-[#F8F3EC] text-[#3A2025] ring-1 ring-[#D8C19A]/60 shadow-xs"
+                  className="w-10 h-10 shrink-0 flex items-center justify-center rounded-xl bg-white text-[#3A2025] ring-1 ring-[#D8C19A]/60 shadow-xs active:scale-95 transition"
                   title="Call"
+                  aria-label={`Call ${client.name}`}
                 >
                   <Phone className="w-4 h-4" />
                 </a>

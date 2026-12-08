@@ -16,6 +16,7 @@ export default function LoginScreen({
 }) {
   const [token, setToken] = useState("");
 
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!token.trim()) return;
@@ -24,13 +25,14 @@ export default function LoginScreen({
   }
 
   return (
-    <div className="min-h-screen bg-[#F8F3EC] flex flex-col justify-center items-center px-4 py-12 relative overflow-hidden">
-      <div className="absolute -top-20 -left-20 w-80 h-80 rounded-full bg-[#B08A57]/10 blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-20 -right-20 w-80 h-80 rounded-full bg-[#6B2638]/10 blur-3xl pointer-events-none" />
+    <div className="lux-admin min-h-[100dvh] flex flex-col justify-center items-center px-4 py-12 relative overflow-hidden">
+      {/* Slow drifting gold and maroon light */}
+      <div aria-hidden="true" className="lux-orb absolute -top-24 -left-24 w-[22rem] h-[22rem] rounded-full bg-[#B08A57]/25 blur-3xl pointer-events-none" />
+      <div aria-hidden="true" className="lux-orb lux-orb-slow absolute -bottom-24 -right-24 w-[22rem] h-[22rem] rounded-full bg-[#6B2638]/15 blur-3xl pointer-events-none" />
 
-      <div className="w-full max-w-md bg-[#FFFFFF] rounded-3xl p-8 shadow-xl ring-1 ring-[#D8C19A]/80 border border-[#D8C19A]/40 relative z-10">
+      <div className="lux-card lux-tilt lux-modal w-full max-w-md p-7 sm:p-9 relative z-10">
         <div className="text-center">
-          <div className="inline-flex items-center justify-center p-2 rounded-2xl bg-[#F8F3EC] ring-1 ring-[#D8C19A]/60 shadow-xs">
+          <div className="inline-flex items-center justify-center p-2.5 rounded-[1.25rem] bg-gradient-to-br from-white to-[#F4E8D7] ring-1 ring-[#D8C19A]/70 shadow-[0_0_0_6px_rgba(216,193,154,0.15),0_12px_30px_-10px_rgba(176,138,87,0.6)]">
             <Image
               src="/images/Logo-256.png"
               alt={site.name}
@@ -60,7 +62,7 @@ export default function LoginScreen({
               placeholder="Enter secret token..."
               required
               autoComplete="current-password"
-              className="w-full px-4 py-3 rounded-xl bg-[#F8F3EC]/50 border border-[#D8C19A] text-[#3A2025] placeholder:text-[#3A2025]/40 text-sm focus:outline-none focus:ring-2 focus:ring-[#B08A57] focus:bg-white transition-all font-mono"
+              className="lux-input px-4 py-3.5 text-sm font-mono"
             />
           </div>
 
@@ -73,7 +75,7 @@ export default function LoginScreen({
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3.5 px-4 rounded-xl bg-[#6B2638] text-white text-sm font-semibold hover:bg-[#541D2B] transition-all shadow-md active:scale-[0.99] disabled:opacity-50 flex items-center justify-center gap-2"
+            className="btn-atelier-primary w-full !py-3.5 !text-sm !rounded-2xl disabled:opacity-50"
           >
             {loading ? (
               <span>Verifying Access...</span>

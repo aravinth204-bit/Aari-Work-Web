@@ -4,12 +4,15 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import { site, faqs } from "@/lib/site";
 import { useI18n } from "@/lib/i18n";
+import { lockScroll, unlockScroll } from "@/lib/scroll-lock";
+
+const SECTION_IDS = ["gallery", "about", "services", "process", "reviews", "enquiry", "faq", "contact"];
 
 export function Header() {
   const [open, setOpen] = useState(false);
   const [solid, setSolid] = useState(false);
   const [activeSection, setActiveSection] = useState("#home");
-  const { locale, setLocale, t } = useI18n();
+  const { t } = useI18n();
 
   const links = [
     [t("nav.home"), "#home"],
@@ -25,18 +28,18 @@ export function Header() {
     const onScroll = () => {
       setSolid(window.scrollY > 30);
 
-      // Track active section on scroll
-      const sectionIds = ["contact", "faq", "reviews", "process", "services", "about", "gallery", "home"];
-      for (const id of sectionIds) {
+      // Active section = the last section (in page order) whose top has passed
+      // just under the header. <main id="home"> wraps the whole page, so it is
+      // only the fallback, not a candidate.
+      let current = "#home";
+      for (const id of SECTION_IDS) {
         const el = document.getElementById(id);
-        if (el) {
-          const rect = el.getBoundingClientRect();
-          if (rect.top <= 140 && rect.bottom >= 140) {
-            setActiveSection(`#${id}`);
-            break;
-          }
-        }
+        if (el && el.getBoundingClientRect().top <= 140) current = `#${id}`;
       }
+      // At the very bottom the footer may never reach the line: count it anyway.
+      const atBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+      setActiveSection(atBottom ? "#contact" : current);
     };
 
     onScroll();
@@ -44,14 +47,27 @@ export function Header() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const isScrolledOrOpen = solid || open;
+  // While the mobile menu is open: stop the page scrolling behind it, close on Escape.
+  useEffect(() => {
+    if (!open) return;
+    lockScroll();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      unlockScroll();
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
 
   return (
     <header
-      className={`fixed top-0 inset-x-0 z-40 transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:!transition-none ${
-        isScrolledOrOpen
-          ? "bg-[#F8F3EC]/92 backdrop-blur-md shadow-sm border-b border-[#D8C19A]/30"
-          : "bg-transparent border-b border-transparent"
+      className={`fixed top-0 inset-x-0 transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:!transition-none ${
+        open
+          ? // Above the mobile bottom bar; no backdrop-filter, which would trap the fixed menu inside the header box.
+            "z-[70] bg-[#F8F3EC] border-b border-[#D8C19A]/30"
+          : solid
+            ? "z-40 bg-[#F8F3EC]/92 backdrop-blur-md shadow-sm border-b border-[#D8C19A]/30"
+            : "z-40 bg-transparent border-b border-transparent"
       }`}
     >
       <div className="mx-auto max-w-6xl px-4 h-16 flex items-center justify-between">
@@ -91,31 +107,6 @@ export function Header() {
             );
           })}
 
-          {/* Bilingual Toggle Button */}
-          <div className="ml-2 flex items-center rounded-full bg-[#FFFFFF] p-1 border border-[#D8C19A]/60 shadow-xs text-xs font-medium">
-            <button
-              type="button"
-              onClick={() => setLocale("en")}
-              className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
-                locale === "en"
-                  ? "bg-[#6B2638] text-white font-semibold"
-                  : "text-[#3A2025]/70 hover:text-[#6B2638]"
-              }`}
-            >
-              EN
-            </button>
-            <button
-              type="button"
-              onClick={() => setLocale("ta")}
-              className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
-                locale === "ta"
-                  ? "bg-[#6B2638] text-white font-semibold"
-                  : "text-[#3A2025]/70 hover:text-[#6B2638]"
-              }`}
-            >
-              தமிழ்
-            </button>
-          </div>
 
           <a
             href="#enquiry"
@@ -130,28 +121,8 @@ export function Header() {
           </a>
         </nav>
 
-        {/* Mobile Actions: Language + Hamburger */}
+        {/* Mobile hamburger */}
         <div className="flex items-center gap-2 md:hidden">
-          <div className="flex items-center rounded-full bg-[#FFFFFF] p-0.5 border border-[#D8C19A]/60 text-xs font-medium">
-            <button
-              type="button"
-              onClick={() => setLocale("en")}
-              className={`px-2 py-0.5 rounded-full text-[11px] ${
-                locale === "en" ? "bg-[#6B2638] text-white font-semibold" : "text-[#3A2025]/70"
-              }`}
-            >
-              EN
-            </button>
-            <button
-              type="button"
-              onClick={() => setLocale("ta")}
-              className={`px-2 py-0.5 rounded-full text-[11px] ${
-                locale === "ta" ? "bg-[#6B2638] text-white font-semibold" : "text-[#3A2025]/70"
-              }`}
-            >
-              தமிழ்
-            </button>
-          </div>
 
           <button
             type="button"
@@ -273,7 +244,7 @@ export function FloatingActions() {
         href={`https://wa.me/${site.whatsapp}?text=${encodeURIComponent("Hi, I need aari work details")}`}
         target="_blank"
         rel="noreferrer"
-        className="group fixed right-4 bottom-20 md:right-5 md:bottom-5 z-40 flex items-center h-12 md:h-[52px] w-12 md:w-[52px] hover:md:w-[165px] rounded-full bg-whatsapp hover:bg-whatsapp-hover text-white shadow-lg hover:shadow-xl transition-all duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] overflow-hidden focus:outline-none focus:ring-2 focus:ring-whatsapp focus:ring-offset-2 motion-reduce:!w-12 motion-reduce:!h-12 motion-reduce:md:!w-[52px] motion-reduce:md:!h-[52px]"
+        className="group fixed right-5 bottom-5 z-40 hidden md:flex items-center h-12 md:h-[52px] w-12 md:w-[52px] hover:md:w-[165px] rounded-full bg-whatsapp hover:bg-whatsapp-hover text-white shadow-lg hover:shadow-xl transition-all duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] overflow-hidden focus:outline-none focus:ring-2 focus:ring-whatsapp focus:ring-offset-2 motion-reduce:!w-12 motion-reduce:!h-12 motion-reduce:md:!w-[52px] motion-reduce:md:!h-[52px]"
         aria-label="Chat with us on WhatsApp"
       >
         <div className="shrink-0 h-12 w-12 md:h-[52px] md:w-[52px] grid place-items-center text-xl md:text-2xl font-bold">
@@ -285,17 +256,27 @@ export function FloatingActions() {
           Chat with us
         </span>
       </a>
-      <div
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 grid grid-cols-2 bg-[#6B2638] text-white text-sm"
+      {/* Mobile: one bar with all three actions (no floating button covering content) */}
+      <nav
+        aria-label="Quick contact"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 grid grid-cols-3 bg-[#6B2638] text-white text-sm font-medium shadow-[0_-4px_16px_rgba(58,32,37,0.18)]"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
-        <a href={`tel:${site.phone}`} className="py-3.5 text-center border-r border-white/20 hover:bg-[#541D2B] transition">
-          <span>Call now</span>
+        <a href={`tel:${site.phone}`} className="py-3.5 text-center border-r border-white/20 active:bg-[#541D2B] transition">
+          Call
         </a>
-        <a href="#enquiry" className="py-3.5 text-center hover:bg-[#541D2B] transition">
+        <a
+          href={`https://wa.me/${site.whatsapp}?text=${encodeURIComponent("Hi, I need aari work details")}`}
+          target="_blank"
+          rel="noreferrer"
+          className="py-3.5 text-center bg-whatsapp border-r border-white/20 active:bg-whatsapp-hover transition"
+        >
+          WhatsApp
+        </a>
+        <a href="#enquiry" className="py-3.5 text-center active:bg-[#541D2B] transition">
           Enquiry
         </a>
-      </div>
+      </nav>
     </>
   );
 }

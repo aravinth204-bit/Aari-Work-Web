@@ -59,9 +59,9 @@ export default function EnquiryForm() {
           <circle cx="24" cy="24" r="19" strokeDasharray="2.5 4" />
           <path d="m15 24 6 6 12-12" />
         </svg>
-        <h3 className="font-serif-display text-2xl text-[#3A2025] mb-2">Nandri {form.name}!</h3>
+        <h3 className="font-serif-display text-2xl text-[#3A2025] mb-2">Thank you, {form.name}!</h3>
         <p className="text-sm text-[#3A2025]/80 mb-6">
-          Ungal enquiry received. 24 hours-kul namma call / WhatsApp panniduvom.
+          We have received your enquiry. We will call or WhatsApp you within 24 hours.
         </p>
         <a
           href={`https://wa.me/${site.whatsapp}?text=${text}`}
@@ -72,7 +72,7 @@ export default function EnquiryForm() {
           Send photo &amp; details on WhatsApp
         </a>
         <p className="mt-3 text-xs text-[#3A2025]/70">
-          Reference photo irundha intha button-la anuppidunga.
+          Have a reference photo? Send it with this button.
         </p>
       </div>
     );
@@ -100,7 +100,7 @@ export default function EnquiryForm() {
       <div className="grid md:grid-cols-2 gap-4">
         <div>
           <label htmlFor="enquiry-name" className="text-xs font-medium text-[#3A2025]/80">Your Name *</label>
-          <input id="enquiry-name" name="name" autoComplete="name" className={input} value={form.name} onChange={(e) => set("name", e.target.value)} placeholder="Mithanya" required />
+          <input id="enquiry-name" name="name" autoComplete="name" className={input} value={form.name} onChange={(e) => set("name", e.target.value)} placeholder="Your name" required />
         </div>
         <div>
           <label htmlFor="enquiry-mobile" className="text-xs font-medium text-[#3A2025]/80">Mobile / WhatsApp *</label>
@@ -141,10 +141,10 @@ export default function EnquiryForm() {
       </div>
 
       <div className="rounded-xl border border-dashed border-[#D8C19A] bg-[#F8F3EC] p-4 text-center">
-        <p className="text-xs font-medium text-[#3A2025]">Reference design photo irukka?</p>
+        <p className="text-xs font-medium text-[#3A2025]">Have a reference design photo?</p>
         <p className="mt-1 text-[11px] text-[#3A2025]/70">
-          Form submit pannina aprum, success screen-la WhatsApp photo upload link varum. Reference
-          photo-vai WhatsApp-la anuppidunga.
+          After you send this form, you will get a WhatsApp button to share your reference
+          photo with us.
         </p>
       </div>
 
@@ -157,7 +157,7 @@ export default function EnquiryForm() {
           className={input}
           value={form.message}
           onChange={(e) => set("message", e.target.value)}
-          placeholder="Instagram link, colour, stone work venum..."
+          placeholder="Instagram link, colours, stone work you want..."
         />
       </div>
 
@@ -171,9 +171,6 @@ export default function EnquiryForm() {
       >
         <span>{status === "loading" ? "Sending..." : "Send my enquiry"}</span>
       </button>
-      {/* <p className="text-center text-[11px] text-[#3A2025]/70">
-        Ungal details safe-a irukum. Namma mattum contact panuvom.
-      </p> */}
     </form>
   );
 }

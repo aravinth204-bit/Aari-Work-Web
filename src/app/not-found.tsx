@@ -26,11 +26,11 @@ export default function NotFound() {
       </span>
 
       <h1 className="text-4xl md:text-5xl font-serif text-[#6B2638] font-bold mb-4">
-        பக்கம் கிடைக்கவில்லை (404)
+        Page not found (404)
       </h1>
 
       <p className="max-w-md text-base text-[#541D2B]/80 mb-8 leading-relaxed">
-        நீங்கள் தேடும் பக்கம் இடம் மாறி இருக்கலாம் அல்லது நீக்கப்பட்டிருக்கலாம். கவலை வேண்டாம், எங்களின் பிரத்யேக மணப்பெண் ஆரி வேலைப்பாடுகளை பார்வையிட முகப்பு பக்கத்திற்கு செல்லலாம்.
+        The page you are looking for may have moved or been removed. Head back home to see our bridal aari work.
       </p>
 
       <div className="flex flex-col sm:flex-row gap-4 items-center justify-center">
@@ -38,13 +38,13 @@ export default function NotFound() {
           href="/"
           className="inline-flex items-center justify-center px-6 py-3 rounded-full bg-[#6B2638] text-[#F8F3EC] font-medium text-sm hover:bg-[#541D2B] transition-colors shadow-md"
         >
-          முகப்புப் பக்கம் செல்ல
+          Back to home
         </Link>
         <Link
           href="/#gallery"
           className="inline-flex items-center justify-center px-6 py-3 rounded-full border border-[#B08A57] text-[#6B2638] font-medium text-sm hover:bg-[#B08A57]/10 transition-colors"
         >
-          Gallery பார்வையிட
+          View gallery
         </Link>
       </div>
     </main>

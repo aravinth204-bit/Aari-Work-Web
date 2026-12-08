@@ -80,15 +80,15 @@ export default function ScatteredServices() {
         ref={mobileSectionRef}
         className="block sm:hidden relative w-full"
         style={{
-          // 400vh provides comfortable runway for each card to rise
-          height: prefersReducedMotion ? "auto" : "400vh",
+          // Enough runway for each card to rise without a long dead scroll
+          height: prefersReducedMotion ? "auto" : "260vh",
         }}
       >
         <div
           className={`${
             prefersReducedMotion
               ? "relative py-12 px-4 flex flex-col gap-5"
-              : "sticky top-0 h-screen max-h-screen flex flex-col justify-start pt-14 pb-8 px-4 overflow-hidden"
+              : "sticky top-0 h-[100dvh] max-h-[100dvh] flex flex-col justify-start pt-20 pb-16 px-4 overflow-hidden"
           }`}
         >
           {/* Mobile Header */}
@@ -264,8 +264,10 @@ export default function ScatteredServices() {
                       </div>
 
                       <div className="mt-5 flex items-center justify-between pt-4 border-t border-[#D8C19A]/20">
-                        <p className="text-sm font-medium text-[#7E5C30]">{s.price}</p>
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#6B2638] transition-transform duration-300 group-hover:translate-x-1">
+                        {hasPrice(s.price) && (
+                          <p className="text-sm font-medium text-[#7E5C30]">{s.price}</p>
+                        )}
+                        <span className="ml-auto inline-flex items-center gap-1 text-xs font-semibold text-[#6B2638] transition-transform duration-300 group-hover:translate-x-1">
                           <span>Get a quote</span>
                           <span aria-hidden="true">→</span>
                         </span>
@@ -280,6 +282,11 @@ export default function ScatteredServices() {
       </div>
     </>
   );
+}
+
+/** "Custom quote" says nothing the "Get a quote" button does not, so only real prices are shown. */
+function hasPrice(price: string | undefined): boolean {
+  return Boolean(price) && price !== "Custom quote";
 }
 
 // Mobile Card Component
@@ -316,13 +323,15 @@ function CardContent({
       </div>
 
       <div className="mt-6 flex items-center justify-between pt-4 border-t border-[#D8C19A]/40">
-        <div>
-          <span className="text-[10px] uppercase tracking-wider text-[#7E5C30]/70 font-semibold block">
-            Starting Price
-          </span>
-          <p className="text-base font-bold text-[#7E5C30]">{s.price}</p>
-        </div>
-        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#FFFFFF] bg-[#6B2638] px-4 py-2 rounded-full shadow-sm active:scale-95 transition-transform">
+        {hasPrice(s.price) && (
+          <div>
+            <span className="text-[10px] uppercase tracking-wider text-[#7E5C30]/70 font-semibold block">
+              Starting Price
+            </span>
+            <p className="text-base font-bold text-[#7E5C30]">{s.price}</p>
+          </div>
+        )}
+        <span className="ml-auto inline-flex items-center gap-1.5 text-xs font-bold text-[#FFFFFF] bg-[#6B2638] px-4 py-2 rounded-full shadow-sm active:scale-95 transition-transform">
           <span>Get a quote</span>
           <span aria-hidden="true">→</span>
         </span>

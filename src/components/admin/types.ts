@@ -74,10 +74,4 @@ export const statusOptions: StatusOption[] = [
   { key: "completed", label: "✅ Delivered", color: "bg-emerald-50 text-emerald-800 border-emerald-200" },
 ];
 
-export const GALLERY_CATEGORIES = [
-  "Bridal Aari",
-  "Maggam Work",
-  "Zardosi Heavy",
-  "Cutwork Blouse",
-  "Simple Neckline",
-];
+export { galleryCategories as GALLERY_CATEGORIES } from "@/lib/site";

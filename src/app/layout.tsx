@@ -144,7 +144,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         position: idx + 1,
       })),
     },
-    ...(site.instagram && site.instagram !== "https://instagram.com"
+    ...(site.instagram
       ? { sameAs: [site.instagram] }
       : {}),
     openingHoursSpecification: [

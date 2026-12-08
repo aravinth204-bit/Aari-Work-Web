@@ -16,7 +16,7 @@ export default function ErrorPage({
   }, [error]);
 
   const whatsappUrl = `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(
-    "வணக்கம் Mithanya, Tales by Threads தளத்தில் ஒரு பிழை ஏற்பட்டது. நான் உதவி பெற விரும்புகிறேன்."
+    `Hi ${site.owner}, the ${site.name} website showed an error. I need help with an enquiry.`
   )}`;
 
   return (
@@ -39,11 +39,11 @@ export default function ErrorPage({
       </div>
 
       <h1 className="text-3xl md:text-4xl font-serif text-[#6B2638] font-bold mb-3">
-        சிறு தொழில்நுட்பக் கோளாறு ஏற்பட்டது
+        Something went wrong
       </h1>
 
       <p className="max-w-md text-sm md:text-base text-[#541D2B]/80 mb-8 leading-relaxed">
-        பக்கத்தை ஏற்றுவதில் தற்காலிக பிழை ஏற்பட்டுள்ளது. மீண்டும் முயற்சிக்கலாம் அல்லது அவசர தேவைகளுக்கு எங்களை WhatsApp மூலம் உடனடியாக தொடர்பு கொள்ளலாம்.
+        This page could not load right now. Please try again, or message us on WhatsApp if it is urgent.
       </p>
 
       <div className="flex flex-col sm:flex-row gap-4 items-center justify-center">
@@ -52,7 +52,7 @@ export default function ErrorPage({
           type="button"
           className="cursor-pointer inline-flex items-center justify-center px-6 py-3 rounded-full bg-[#6B2638] text-[#F8F3EC] font-medium text-sm hover:bg-[#541D2B] transition-colors shadow-md"
         >
-          மீண்டும் முயற்சிக்க (Retry)
+          Try again
         </button>
 
         <a
@@ -61,14 +61,14 @@ export default function ErrorPage({
           rel="noopener noreferrer"
           className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#0F7A6C] text-white font-medium text-sm hover:bg-[#0B665C] transition-colors shadow-md"
         >
-          WhatsApp-ல் பேச
+          Chat on WhatsApp
         </a>
 
         <Link
           href="/"
           className="inline-flex items-center justify-center px-5 py-3 rounded-full border border-[#B08A57] text-[#6B2638] font-medium text-sm hover:bg-[#B08A57]/10 transition-colors"
         >
-          முகப்பு
+          Home
         </Link>
       </div>
     </main>

@@ -51,7 +51,7 @@ function ensureStorage(): StoredEnquiry[] {
       const initial: StoredEnquiry[] = [
         {
           id: 1,
-          name: "பிரியா (Priya M)",
+          name: "Priya M",
           mobile: "+91 98765 43210",
           workType: "Bridal Aari Blouse",
           functionDate: "2026-11-25",
@@ -69,7 +69,7 @@ function ensureStorage(): StoredEnquiry[] {
         },
         {
           id: 2,
-          name: "திவ்யா (Divya Ramesh)",
+          name: "Divya Ramesh",
           mobile: "+91 94432 12345",
           workType: "Maggam Work Saree",
           functionDate: "2026-12-10",

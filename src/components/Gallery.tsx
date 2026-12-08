@@ -3,10 +3,11 @@
 import Image from "next/image";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { createPortal } from "react-dom";
-import { gallery as defaultGallery, GalleryItem, site } from "@/lib/site";
+import { gallery as defaultGallery, galleryCategories, GalleryItem, site } from "@/lib/site";
 import Reveal from "@/components/Reveal";
 import { useMounted } from "@/lib/use-mounted";
 import { useFocusTrap } from "@/lib/use-focus-trap";
+import { lockScroll, unlockScroll } from "@/lib/scroll-lock";
 import TiltSpotlightCard from "@/components/TiltSpotlightCard";
 
 export default function Gallery() {
@@ -36,7 +37,13 @@ export default function Gallery() {
     fetchGallery();
   }, []);
 
-  const categories = ["All", ...Array.from(new Set(items.map((g) => g.cat)))];
+  const usedCategories = new Set(items.map((g) => g.cat));
+  const categories = [
+    "All",
+    ...galleryCategories.filter((c) => usedCategories.has(c)),
+    // Anything not in the shared list (should not happen) still gets a pill.
+    ...Array.from(usedCategories).filter((c) => !(galleryCategories as readonly string[]).includes(c)),
+  ];
 
   const filteredItems =
     activeCategory === "All" ? items : items.filter((g) => g.cat === activeCategory);
@@ -60,17 +67,13 @@ export default function Gallery() {
 
   useFocusTrap(dialogRef, selectedIndex !== null, closeLightbox);
 
-  // Lock body scroll when lightbox is active
+  // Lock page scroll (including the Lenis smooth scroller) while the lightbox is open
+  const lightboxOpen = selectedIndex !== null;
   useEffect(() => {
-    if (selectedIndex !== null) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [selectedIndex]);
+    if (!lightboxOpen) return;
+    lockScroll();
+    return unlockScroll;
+  }, [lightboxOpen]);
 
   // Keyboard controls for lightbox navigation
   useEffect(() => {
@@ -199,6 +202,7 @@ export default function Gallery() {
           aria-modal="true"
           aria-label={`Detailed view of ${activeItem.title}`}
           tabIndex={-1}
+          data-lenis-prevent
           className="fixed inset-0 z-[9999] bg-[#221013]/95 backdrop-blur-xl flex flex-col justify-between p-4 sm:p-8 animate-fade-in focus:outline-none"
         >
           {/* Top Bar with Title & Close Action */}
@@ -253,7 +257,7 @@ export default function Gallery() {
             <div className="flex items-center gap-2">
               <a
                 href={`https://wa.me/${site.whatsapp}?text=${encodeURIComponent(
-                  `Vanakkam Mithanya! I saw "${activeItem.title}" (${activeItem.cat}) on your website. I want a similar bridal blouse. Can you share quotation details?`
+                  `Hi ${site.owner}! I saw "${activeItem.title}" (${activeItem.cat}) on your website. I want a similar bridal blouse. Can you share quotation details?`
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
