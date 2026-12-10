@@ -18,7 +18,6 @@ const translations: Record<Locale, Record<string, string>> = {
     "nav.about": "About Us",
     "nav.services": "Services",
     "nav.process": "Process",
-    "nav.reviews": "Reviews",
     "nav.contact": "Contact",
     "nav.enquiry": "Enquiry",
 

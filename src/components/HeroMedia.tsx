@@ -28,6 +28,12 @@ export default function HeroMedia() {
       return;
     }
 
+    // The video has no source in the HTML, so nothing downloads until here,
+    // after the reduced-motion and data-saver checks above.
+    video.src = window.matchMedia("(max-width: 767px)").matches
+      ? "/videos/hero_background_mobile-opt.mp4"
+      : "/videos/hero_background-opt.mp4";
+
     let cancelled = false;
 
     const play = () => {
@@ -68,28 +74,20 @@ export default function HeroMedia() {
 
       <video
         ref={videoRef}
-        autoPlay
         muted
         loop
         playsInline
-        preload="metadata"
+        preload="none"
         aria-hidden="true"
         onPlaying={() => setIsPlaying(true)}
         className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 motion-reduce:hidden ${
           isPlaying ? "opacity-100" : "opacity-0"
         }`}
-      >
-        <source
-          src="/videos/hero_background_mobile-opt.mp4"
-          type="video/mp4"
-          media="(max-width: 767px)"
-        />
-        <source src="/videos/hero_background-opt.mp4" type="video/mp4" />
-      </video>
+      />
 
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#3A2025]/55 via-transparent to-transparent" />
 
-      <p className="absolute inset-x-0 bottom-9 text-center text-[11px] tracking-[0.18em] text-[#F8F3EC]/90">
+      <p className="absolute inset-x-0 bottom-9 text-center text-xs tracking-[0.18em] text-[#F8F3EC]/90">
         Gold zari · Kundan · Bead
       </p>
     </>

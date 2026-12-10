@@ -1,8 +1,19 @@
 "use client";
 
-import { Search, MessageCircle, Printer, Download } from "lucide-react";
-import { FilterPill } from "./ui";
-import { statusOptions, type AdminMetrics, type EnquiryRecord } from "./types";
+import {
+  Search,
+  MessageCircle,
+  Printer,
+  Download,
+  AlertTriangle,
+  Siren,
+  AlarmClock,
+  Scissors,
+  Shirt,
+  PackageCheck,
+} from "lucide-react";
+import { FilterPill, StatusBadge } from "./ui";
+import type { AdminMetrics, EnquiryRecord } from "./types";
 import { exportOrdersToCSV, generateWhatsAppMessage, tomorrowIso } from "./utils";
 
 export default function OrdersTab({
@@ -47,7 +58,7 @@ export default function OrdersTab({
           <button
             type="button"
             onClick={() => exportOrdersToCSV(orders, "tales-by-threads-orders")}
-            className="btn-atelier-subtle min-h-10 !px-3 shrink-0"
+            className="btn-atelier-subtle min-h-11 min-w-11 !px-3 shrink-0"
             title="Export Filtered Orders as CSV Spreadsheet"
             aria-label="Export orders as CSV"
           >
@@ -65,35 +76,41 @@ export default function OrdersTab({
           />
           {metrics.overdueDeliveriesCount > 0 && (
             <FilterPill
-              label={`⚠️ Overdue (${metrics.overdueDeliveriesCount})`}
+              icon={<AlertTriangle />}
+              label={`Overdue (${metrics.overdueDeliveriesCount})`}
               active={statusFilter === "overdue_delivery"}
               onClick={() => onStatusFilterChange("overdue_delivery")}
             />
           )}
           <FilterPill
-            label={`🚨 Today (${metrics.todayDeliveriesCount})`}
+            icon={<Siren />}
+            label={`Today (${metrics.todayDeliveriesCount})`}
             active={statusFilter === "today_delivery"}
             onClick={() => onStatusFilterChange("today_delivery")}
           />
           {metrics.tomorrowDeliveriesCount > 0 && (
             <FilterPill
-              label={`⏰ Tomorrow (${metrics.tomorrowDeliveriesCount})`}
+              icon={<AlarmClock />}
+              label={`Tomorrow (${metrics.tomorrowDeliveriesCount})`}
               active={statusFilter === "tomorrow_delivery"}
               onClick={() => onStatusFilterChange("tomorrow_delivery")}
             />
           )}
           <FilterPill
-            label="🧵 In Frame"
+            icon={<Scissors />}
+            label="In Frame"
             active={statusFilter === "in_progress"}
             onClick={() => onStatusFilterChange("in_progress")}
           />
           <FilterPill
-            label="👗 Trial Fixed"
+            icon={<Shirt />}
+            label="Trial Fixed"
             active={statusFilter === "fitting_fixed"}
             onClick={() => onStatusFilterChange("fitting_fixed")}
           />
           <FilterPill
-            label="✅ Completed"
+            icon={<PackageCheck />}
+            label="Completed"
             active={statusFilter === "completed"}
             onClick={() => onStatusFilterChange("completed")}
           />
@@ -105,7 +122,7 @@ export default function OrdersTab({
       <div className="hidden md:block lux-card lux-rise overflow-hidden">
         <table className="w-full text-left text-xs border-collapse">
           <thead>
-            <tr className="bg-gradient-to-b from-[#FBF6EE] to-[#F4E8D7]/70 text-[#7E5C30] uppercase font-bold text-[10px] tracking-wider border-b border-[#D8C19A]/50">
+            <tr className="bg-gradient-to-b from-[#FBF6EE] to-[#F4E8D7]/70 text-[#7E5C30] uppercase font-bold text-[11px] tracking-wider border-b border-[#D8C19A]/50">
               <th className="py-3.5 px-4 font-semibold">Order Ref</th>
               <th className="py-3.5 px-4 font-semibold">Bride / Customer</th>
               <th className="py-3.5 px-4 font-semibold">Blouse Work</th>
@@ -118,7 +135,6 @@ export default function OrdersTab({
           </thead>
           <tbody className="divide-y divide-[#D8C19A]/20">
             {orders.map((order) => {
-              const currentStatus = statusOptions.find((s) => s.key === order.status) || statusOptions[0];
               const isToday = order.deliveryDate === todayStr;
               const isOverdue = Boolean(order.deliveryDate && order.deliveryDate < todayStr && order.status !== "completed");
               const isTomorrow = order.deliveryDate === tomorrowStr;
@@ -155,7 +171,7 @@ export default function OrdersTab({
                       {order.workType}
                     </span>
                     {order.city && (
-                      <span className="text-[10px] text-[#7E5C30]">
+                      <span className="text-[11px] text-[#7E5C30]">
                         {order.city}
                       </span>
                     )}
@@ -163,15 +179,15 @@ export default function OrdersTab({
                   <td className="py-3.5 px-4 font-mono">
                     {isOverdue ? (
                       <span className="inline-flex items-center gap-1 font-bold text-red-700 bg-red-100 px-2.5 py-0.5 rounded-full text-xs">
-                        ⚠️ Overdue ({order.deliveryDate})
+                        <AlertTriangle aria-hidden="true" className="w-3.5 h-3.5" /> Overdue ({order.deliveryDate})
                       </span>
                     ) : isToday ? (
                       <span className="inline-flex items-center gap-1 font-bold text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-full text-xs animate-pulse">
-                        🚨 Today ({order.deliveryDate})
+                        <Siren aria-hidden="true" className="w-3.5 h-3.5" /> Today ({order.deliveryDate})
                       </span>
                     ) : isTomorrow ? (
                       <span className="inline-flex items-center gap-1 font-bold text-orange-800 bg-orange-100 px-2.5 py-0.5 rounded-full text-xs">
-                        ⏰ Tomorrow ({order.deliveryDate})
+                        <AlarmClock aria-hidden="true" className="w-3.5 h-3.5" /> Tomorrow ({order.deliveryDate})
                       </span>
                     ) : (
                       <span className="text-[#3A2025] font-medium">
@@ -195,9 +211,7 @@ export default function OrdersTab({
                     </div>
                   </td>
                   <td className="py-3.5 px-4 text-center">
-                    <span className={`inline-block px-2.5 py-1 rounded-full text-[10px] font-bold border ${currentStatus.color}`}>
-                      {currentStatus.label}
-                    </span>
+                    <StatusBadge status={order.status} />
                   </td>
                   <td className="py-3.5 px-4 text-right" onClick={(e) => e.stopPropagation()}>
                     <div className="flex items-center justify-end gap-1.5">
@@ -236,7 +250,6 @@ export default function OrdersTab({
       {/* MOBILE CARDS VIEW (Visible only on mobile screens < md) */}
       <div className="md:hidden space-y-3 lux-stagger">
         {orders.map((order) => {
-          const currentStatus = statusOptions.find((s) => s.key === order.status) || statusOptions[0];
           const isToday = order.deliveryDate === todayStr;
           const totalAmt = order.orderAmount || 0;
           const advAmt = order.advanceAmount || 0;
@@ -250,7 +263,7 @@ export default function OrdersTab({
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <span className="text-[10px] font-mono text-[#7E5C30] font-bold">
+                  <span className="text-[11px] font-mono text-[#7E5C30] font-bold">
                     ORD-#{order.id}
                   </span>
                   <h4 className="font-serif-display text-base font-bold text-[#3A2025] truncate">
@@ -258,9 +271,7 @@ export default function OrdersTab({
                   </h4>
                   <span className="text-xs text-[#7E5C30] font-mono block">{order.mobile}</span>
                 </div>
-                <span className={`shrink-0 px-2.5 py-0.5 rounded-full text-[10px] font-bold border whitespace-nowrap ${currentStatus.color}`}>
-                  {currentStatus.label}
-                </span>
+                <span className="shrink-0"><StatusBadge status={order.status} /></span>
               </div>
 
               <div className="p-3 rounded-2xl bg-[#FBF6EE] ring-1 ring-[#D8C19A]/40 text-xs space-y-1.5">
@@ -288,7 +299,7 @@ export default function OrdersTab({
                   <button
                     type="button"
                     onClick={() => onPrintOrder(order)}
-                    className="min-h-10 px-3 rounded-xl bg-white text-[#6B2638] ring-1 ring-[#D8C19A] text-xs font-semibold flex items-center gap-1.5 active:scale-95 transition"
+                    className="min-h-11 px-3 rounded-xl bg-white text-[#6B2638] ring-1 ring-[#D8C19A] text-xs font-semibold flex items-center gap-1.5 active:scale-95 transition"
                   >
                     <Printer className="w-3.5 h-3.5 text-[#B08A57]" />
                     <span>Print</span>
@@ -297,7 +308,7 @@ export default function OrdersTab({
                     href={generateWhatsAppMessage(order, order.status)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="min-h-10 px-3 rounded-xl bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200 text-xs font-semibold flex items-center gap-1.5 active:scale-95 transition"
+                    className="min-h-11 px-3 rounded-xl bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200 text-xs font-semibold flex items-center gap-1.5 active:scale-95 transition"
                   >
                     <MessageCircle className="w-3.5 h-3.5" />
                     <span>WhatsApp</span>
@@ -305,7 +316,7 @@ export default function OrdersTab({
                 </div>
                 <button
                   onClick={() => onOpenOrder(order)}
-                  className="btn-atelier-primary min-h-10 !px-3.5"
+                  className="btn-atelier-primary min-h-11 !px-3.5"
                 >
                   View →
                 </button>

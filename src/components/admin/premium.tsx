@@ -1,7 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
+  AlertCircle,
+  CheckCircle2,
+  X,
   LayoutDashboard,
   Package,
   Users,
@@ -152,7 +155,7 @@ export function MobileTabBar({
                 type="button"
                 onClick={() => onSelectTab(tab)}
                 aria-current={active ? "page" : undefined}
-                className={`relative w-full min-h-[52px] flex flex-col items-center justify-center gap-0.5 rounded-2xl text-[10px] font-bold tracking-wide transition-all duration-300 active:scale-95 ${
+                className={`relative w-full min-h-[52px] flex flex-col items-center justify-center gap-0.5 rounded-2xl text-[11px] font-bold tracking-wide transition-all duration-300 active:scale-95 ${
                   active
                     ? "bg-gradient-to-b from-[#7A2E40] to-[#521B27] text-white shadow-[0_6px_16px_-6px_rgba(107,38,56,0.7)] ring-1 ring-[#D8C19A]/50"
                     : "text-[#7E5C30]"
@@ -161,7 +164,7 @@ export function MobileTabBar({
                 <Icon className={`w-5 h-5 ${active ? "text-[#E9D3AC]" : ""}`} />
                 <span>{label}</span>
                 {tab === "orders" && ordersBadge > 0 && (
-                  <span className="absolute top-1 right-2 min-w-4 h-4 px-1 rounded-full bg-red-600 text-white text-[9px] leading-4 text-center ring-2 ring-white">
+                  <span className="absolute top-1 right-2 min-w-4 h-4 px-1 rounded-full bg-red-600 text-white text-[11px] leading-4 text-center ring-2 ring-white">
                     {ordersBadge}
                   </span>
                 )}
@@ -171,5 +174,145 @@ export function MobileTabBar({
         })}
       </ul>
     </nav>
+  );
+}
+
+/**
+ * Makes the phone/browser Back button (and Escape) close the top-most open
+ * drawer or modal instead of leaving the page or switching tabs.
+ *
+ * `depth` is how many overlays are open. Each level owns one history entry;
+ * closing from the UI removes its entry again, so history never fills up.
+ */
+export function useOverlayHistory(depth: number, closeTop: () => void) {
+  const pushed = useRef(0);
+  const ignorePops = useRef<string[]>([]);
+  const closeRef = useRef(closeTop);
+  useEffect(() => {
+    closeRef.current = closeTop;
+  });
+
+  useEffect(() => {
+    const onPop = () => {
+      // Our own history.go() from closing in the UI: restore the URL the
+      // user was on (it may carry a new tab hash) and do nothing else.
+      const restore = ignorePops.current.shift();
+      if (restore !== undefined) {
+        if (restore !== window.location.href) window.history.replaceState(null, "", restore);
+        return;
+      }
+      if (pushed.current > 0) {
+        pushed.current -= 1;
+        closeRef.current();
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && pushed.current > 0) closeRef.current();
+    };
+    window.addEventListener("popstate", onPop);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("popstate", onPop);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (depth > pushed.current) {
+      for (let i = pushed.current; i < depth; i++) {
+        window.history.pushState({ adminOverlay: true }, "", window.location.href);
+      }
+      pushed.current = depth;
+    } else if (depth < pushed.current) {
+      const steps = pushed.current - depth;
+      pushed.current = depth;
+      ignorePops.current.push(window.location.href);
+      window.history.go(-steps);
+    }
+  }, [depth]);
+}
+
+// ---------------------------------------------------------------------------
+// Toasts: in-page messages instead of the browser's blocking alert() popup.
+// ---------------------------------------------------------------------------
+type Toast = { id: number; message: string; tone: "error" | "success" };
+let toasts: Toast[] = [];
+let nextToastId = 1;
+const toastListeners = new Set<() => void>();
+const emitToasts = () => toastListeners.forEach((l) => l());
+
+export function notify(message: string, tone: Toast["tone"] = "error") {
+  const id = nextToastId++;
+  toasts = [...toasts.slice(-2), { id, message, tone }];
+  emitToasts();
+  window.setTimeout(() => dismissToast(id), tone === "error" ? 6000 : 3500);
+}
+
+function dismissToast(id: number) {
+  toasts = toasts.filter((t) => t.id !== id);
+  emitToasts();
+}
+
+const EMPTY_TOASTS: Toast[] = [];
+
+export function Toaster() {
+  const list = useSyncExternalStore(
+    (cb) => {
+      toastListeners.add(cb);
+      return () => toastListeners.delete(cb);
+    },
+    () => toasts,
+    () => EMPTY_TOASTS,
+  );
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="pointer-events-none fixed inset-x-0 z-[80] flex flex-col items-center gap-2 px-4 top-[max(4.5rem,calc(env(safe-area-inset-top)+4rem))] md:top-6 md:left-72"
+    >
+      {list.map((t) => (
+        <div
+          key={t.id}
+          className={`lux-modal pointer-events-auto w-full max-w-sm flex items-start gap-3 rounded-2xl px-4 py-3 text-sm font-medium shadow-[0_18px_40px_-16px_rgba(58,32,37,0.45)] ring-1 backdrop-blur-xl ${
+            t.tone === "error"
+              ? "bg-white/95 text-red-800 ring-red-200"
+              : "bg-white/95 text-emerald-800 ring-emerald-200"
+          }`}
+        >
+          {t.tone === "error" ? (
+            <AlertCircle aria-hidden="true" className="w-5 h-5 mt-0.5 shrink-0 text-red-600" />
+          ) : (
+            <CheckCircle2 aria-hidden="true" className="w-5 h-5 mt-0.5 shrink-0 text-emerald-600" />
+          )}
+          <p className="flex-1 leading-snug">{t.message}</p>
+          <button
+            type="button"
+            onClick={() => dismissToast(t.id)}
+            aria-label="Dismiss message"
+            className="-m-2 w-11 h-11 shrink-0 flex items-center justify-center rounded-xl text-[#7E5C30] hover:bg-black/5"
+          >
+            <X aria-hidden="true" className="w-4 h-4" />
+          </button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Placeholder layout while the first data load is in flight (no flash of zeros). */
+export function AdminSkeleton() {
+  const block = "rounded-3xl bg-gradient-to-r from-[#F1E7DC] via-white to-[#F1E7DC] bg-[length:200%_100%] lux-shimmer";
+  return (
+    <div aria-busy="true" aria-label="Loading studio data" className="space-y-5 sm:space-y-8 max-w-7xl mx-auto">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+        {Array.from({ length: 4 }, (_, i) => (
+          <div key={i} className={`${block} h-32 sm:h-36`} />
+        ))}
+      </div>
+      <div className="grid lg:grid-cols-3 gap-5 sm:gap-6">
+        <div className={`${block} h-64 lg:col-span-2`} />
+        <div className={`${block} h-64`} />
+      </div>
+    </div>
   );
 }

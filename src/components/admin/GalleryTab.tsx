@@ -2,9 +2,10 @@
 
 import { useCallback, useRef, useState } from "react";
 import Image from "next/image";
-import { Sparkles, Pencil, Trash2, UploadCloud, Pin } from "lucide-react";
+import { Sparkles, Pencil, Trash2, UploadCloud, Pin, Star, Loader2, X } from "lucide-react";
 import { useFocusTrap } from "@/lib/use-focus-trap";
 import { GALLERY_CATEGORIES, type GalleryItem } from "./types";
+import { notify, useOverlayHistory } from "./premium";
 
 const EMPTY_IMAGE = {
   title: "",
@@ -42,6 +43,11 @@ export default function GalleryTab({
   const deleteDialogRef = useRef<HTMLDivElement>(null);
   const closeDeleteDialog = useCallback(() => setDeletingGalleryItem(null), []);
   useFocusTrap(deleteDialogRef, deletingGalleryItem !== null, closeDeleteDialog);
+  // Phone Back closes the edit sheet / delete dialog instead of leaving the page.
+  useOverlayHistory((editingGalleryItem ? 1 : 0) + (deletingGalleryItem ? 1 : 0), () => {
+    if (deletingGalleryItem) setDeletingGalleryItem(null);
+    else setEditingGalleryItem(null);
+  });
 
   /** True when the session is gone; the caller should stop. */
   function expired(res: Response): boolean {
@@ -100,7 +106,7 @@ export default function GalleryTab({
             imageUrl: uploadData.secure_url,
             title: prev.title || file.name.replace(/\.[^/.]+$/, "").replace(/[-_]/g, " "),
           }));
-          setGalleryMsg("📸 Photo uploaded successfully! Now click 'Publish'.");
+          setGalleryMsg("Photo uploaded. Now tap 'Publish to Live Gallery'.");
         }
       }
     } catch {
@@ -133,7 +139,8 @@ export default function GalleryTab({
       if (!res.ok) {
         setGalleryMsg(data.error || "Failed to publish photo.");
       } else {
-        setGalleryMsg("✨ Masterpiece published to live website!");
+        setGalleryMsg("");
+        notify("Photo published to the live website.", "success");
         setNewImage(EMPTY_IMAGE);
         await onChanged();
       }
@@ -167,11 +174,11 @@ export default function GalleryTab({
         await onChanged();
       } else {
         const data = await res.json().catch(() => null);
-        alert(data?.error || "Could not save the photo details.");
+        notify(data?.error || "Could not save the photo details.");
       }
     } catch (err) {
       console.error("Gallery edit error:", err);
-      alert("Network error. The photo details were not saved.");
+      notify("Network error. The photo details were not saved.");
     } finally {
       setSavingGalleryItem(false);
     }
@@ -215,10 +222,10 @@ export default function GalleryTab({
         await onChanged();
       } else {
         const data = await res.json().catch(() => null);
-        alert(data?.error || "Could not update the featured photo.");
+        notify(data?.error || "Could not update the featured photo.");
       }
     } catch {
-      alert("Network error. The featured photo was not changed.");
+      notify("Network error. The featured photo was not changed.");
     } finally {
       setPinningId(null);
     }
@@ -237,21 +244,31 @@ export default function GalleryTab({
               Photos published here immediately appear in the homepage gallery with price tags
             </p>
           </div>
-          <span className="text-xs font-mono font-bold text-[#B08A57] bg-[#F8F3EC] px-3 py-1 rounded-full ring-1 ring-[#D8C19A]/40 self-start">
+          <span className="text-xs font-mono font-bold text-[#7A5418] bg-[#F8F3EC] px-3 py-1 rounded-full ring-1 ring-[#D8C19A]/40 self-start">
             {items.length} Live Items
           </span>
         </div>
 
         <form onSubmit={handleAddImage} className="mt-5 sm:mt-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
           <div className="sm:col-span-2 lg:col-span-1">
-            <label className="block text-xs font-bold text-[#3A2025] mb-2 uppercase tracking-wider">
+            <label htmlFor="gallery-photo-file" className="block text-xs font-bold text-[#3A2025] mb-2 uppercase tracking-wider">
               1. Upload Photo
             </label>
             <div
+              role="button"
+              tabIndex={0}
+              aria-label="Choose a photo to upload"
               onClick={() => fileInputRef.current?.click()}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  fileInputRef.current?.click();
+                }
+              }}
               className="lux-press border-2 border-dashed border-[#D8C19A] hover:border-[#B08A57] rounded-2xl p-6 text-center cursor-pointer bg-gradient-to-br from-white/80 to-[#F4E8D7]/50 hover:from-white hover:to-[#F4E8D7] transition-all flex flex-col items-center justify-center min-h-[140px]"
             >
               <input
+                id="gallery-photo-file"
                 ref={fileInputRef}
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
@@ -260,7 +277,9 @@ export default function GalleryTab({
               />
               {uploadingFile ? (
                 <p className="text-xs font-bold text-[#6B2638] animate-pulse">
-                  ⏳ Uploading to Cloudinary...
+                  <span className="inline-flex items-center gap-2">
+                    <Loader2 aria-hidden="true" className="w-4 h-4 animate-spin" /> Uploading photo...
+                  </span>
                 </p>
               ) : newImage.imageUrl ? (
                 <div className="relative w-24 h-24 rounded-2xl overflow-hidden ring-2 ring-[#B08A57] shadow-[0_10px_24px_-10px_rgba(176,138,87,0.7)]">
@@ -272,7 +291,7 @@ export default function GalleryTab({
                     <UploadCloud className="w-6 h-6 text-[#B08A57]" />
                   </span>
                   <span className="text-xs font-bold text-[#6B2638]">Tap to choose photo</span>
-                  <span className="text-[10px] text-[#7E5C30] mt-0.5">JPEG, PNG, WebP up to 10MB</span>
+                  <span className="text-[11px] text-[#7E5C30] mt-0.5">JPEG, PNG, WebP up to 10MB</span>
                 </>
               )}
             </div>
@@ -280,8 +299,8 @@ export default function GalleryTab({
 
           <div className="space-y-4">
             <div>
-              <label className="block text-xs font-bold text-[#3A2025] mb-1">Title</label>
-              <input
+              <label htmlFor="gallery-title" className="block text-xs font-bold text-[#3A2025] mb-1">Title</label>
+              <input id="gallery-title"
                 type="text"
                 value={newImage.title}
                 onChange={(e) => setNewImage({ ...newImage, title: e.target.value })}
@@ -291,8 +310,8 @@ export default function GalleryTab({
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#3A2025] mb-1">Category</label>
-              <select
+              <label htmlFor="gallery-category" className="block text-xs font-bold text-[#3A2025] mb-1">Category</label>
+              <select id="gallery-category"
                 value={newImage.category}
                 onChange={(e) => setNewImage({ ...newImage, category: e.target.value })}
                 className="lux-input px-3.5 py-2.5 text-xs"
@@ -306,8 +325,8 @@ export default function GalleryTab({
 
           <div className="space-y-4">
             <div>
-              <label className="block text-xs font-bold text-[#3A2025] mb-1">Starting Price (Reflects on Website)</label>
-              <input
+              <label htmlFor="gallery-starting-price-reflects-on-web" className="block text-xs font-bold text-[#3A2025] mb-1">Starting Price (Reflects on Website)</label>
+              <input id="gallery-starting-price-reflects-on-web"
                 type="text"
                 value={newImage.price}
                 onChange={(e) => setNewImage({ ...newImage, price: e.target.value })}
@@ -316,8 +335,8 @@ export default function GalleryTab({
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#3A2025] mb-1">Description / Tags</label>
-              <input
+              <label htmlFor="gallery-description-tags" className="block text-xs font-bold text-[#3A2025] mb-1">Description / Tags</label>
+              <input id="gallery-description-tags"
                 type="text"
                 value={newImage.description}
                 onChange={(e) => setNewImage({ ...newImage, description: e.target.value })}
@@ -366,7 +385,7 @@ export default function GalleryTab({
                 />
                 {/* Soft shade so the badges stay readable on bright photos */}
                 <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black/30" />
-                <span className="absolute top-2 left-2 sm:top-3 sm:left-3 max-w-[calc(100%-3.5rem)] truncate bg-[#3A2025]/80 backdrop-blur-xs text-white text-[9px] sm:text-[10px] font-bold px-2 sm:px-2.5 py-1 rounded-full">
+                <span className="absolute top-2 left-2 sm:top-3 sm:left-3 max-w-[calc(100%-3.5rem)] truncate bg-[#3A2025]/80 backdrop-blur-xs text-white text-[11px] sm:text-[11px] font-bold px-2 sm:px-2.5 py-1 rounded-full">
                   {item.cat}
                 </span>
 
@@ -375,24 +394,26 @@ export default function GalleryTab({
                   type="button"
                   onClick={() => handleTogglePin(item)}
                   disabled={pinningId === item.id}
-                  className={`absolute top-1.5 right-1.5 sm:top-3 sm:right-3 w-9 h-9 flex items-center justify-center rounded-xl backdrop-blur-xs shadow-xs transition-all cursor-pointer active:scale-90 disabled:opacity-60 ${
+                  className={`absolute top-1.5 right-1.5 sm:top-3 sm:right-3 w-11 h-11 flex items-center justify-center rounded-xl backdrop-blur-xs shadow-xs transition-all cursor-pointer active:scale-90 disabled:opacity-60 ${
                     isPinned
                       ? "bg-[#B08A57] text-white ring-1 ring-white/50"
                       : "bg-[#3A2025]/70 text-white/80 hover:bg-[#3A2025] hover:text-white"
                   }`}
                   title={isPinned ? "Unpin from Top" : "Pin Masterpiece to Top of Showcase"}
+                  aria-label={isPinned ? `Unpin ${item.title}` : `Pin ${item.title} to the top`}
+                  aria-pressed={isPinned}
                 >
                   <Pin className={`w-3.5 h-3.5 ${isPinned ? "fill-white rotate-45" : ""}`} />
                 </button>
 
                 {item.price && (
-                  <span className="absolute bottom-2 left-2 sm:bottom-3 sm:left-3 bg-[#0F7A6C] text-white text-[10px] sm:text-[11px] font-bold px-2 sm:px-2.5 py-0.5 rounded-full shadow-xs">
+                  <span className="absolute bottom-2 left-2 sm:bottom-3 sm:left-3 bg-[#0F7A6C] text-white text-[11px] sm:text-[11px] font-bold px-2 sm:px-2.5 py-0.5 rounded-full shadow-xs">
                     {item.price}
                   </span>
                 )}
                 {isPinned && (
-                  <span className="absolute bottom-2 right-2 sm:bottom-3 sm:right-3 bg-gradient-to-r from-[#C9A46A] to-[#B08A57] text-white text-[9px] font-bold px-2 py-0.5 rounded-full shadow-[0_0_14px_rgba(216,193,154,0.8)] flex items-center gap-1">
-                    ⭐ Featured
+                  <span className="absolute bottom-2 right-2 sm:bottom-3 sm:right-3 bg-gradient-to-r from-[#C9A46A] to-[#B08A57] text-white text-[11px] font-bold px-2 py-0.5 rounded-full shadow-[0_0_14px_rgba(216,193,154,0.8)] flex items-center gap-1">
+                    <Star aria-hidden="true" className="w-3 h-3 fill-white" /> Featured
                   </span>
                 )}
               </div>
@@ -412,7 +433,7 @@ export default function GalleryTab({
                 <div className="mt-3 sm:mt-4 pt-3 border-t border-[#D8C19A]/30 flex items-center justify-between gap-1.5 sm:gap-2">
                   <button
                     onClick={() => setEditingGalleryItem(item)}
-                    className="flex-1 btn-atelier-subtle min-h-10 !px-2 text-xs"
+                    className="flex-1 btn-atelier-subtle min-h-11 !px-2 text-xs"
                   >
                     <Pencil className="w-3.5 h-3.5" /> Edit
                   </button>
@@ -421,8 +442,9 @@ export default function GalleryTab({
                       setDeleteError("");
                       setDeletingGalleryItem(item);
                     }}
-                    className="w-10 h-10 shrink-0 flex items-center justify-center rounded-xl text-red-600 bg-red-50/60 hover:bg-red-50 ring-1 ring-red-100 transition-colors cursor-pointer active:scale-90"
+                    className="w-11 h-11 shrink-0 flex items-center justify-center rounded-xl text-red-600 bg-red-50/60 hover:bg-red-50 ring-1 ring-red-100 transition-colors cursor-pointer active:scale-90"
                     title="Delete photo"
+                    aria-label={`Delete ${item.title}`}
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -451,16 +473,16 @@ export default function GalleryTab({
               <button
                 onClick={() => setEditingGalleryItem(null)}
                 aria-label="Close"
-                className="w-10 h-10 shrink-0 flex items-center justify-center rounded-xl text-lg text-[#7E5C30] hover:text-[#3A2025] hover:bg-[#F8F3EC]"
+                className="w-11 h-11 shrink-0 flex items-center justify-center rounded-xl text-[#7E5C30] hover:text-[#3A2025] hover:bg-[#F8F3EC]"
               >
-                ✕
+                <X aria-hidden="true" className="w-5 h-5" />
               </button>
             </div>
 
             <div className="space-y-4 text-xs">
               <div>
-                <label className="block font-bold text-[#3A2025] mb-1">Title</label>
-                <input
+                <label htmlFor="gallery-title-2" className="block font-bold text-[#3A2025] mb-1">Title</label>
+                <input id="gallery-title-2"
                   type="text"
                   value={editingGalleryItem.title}
                   onChange={(e) => setEditingGalleryItem({ ...editingGalleryItem, title: e.target.value })}
@@ -469,8 +491,8 @@ export default function GalleryTab({
               </div>
 
               <div>
-                <label className="block font-bold text-[#3A2025] mb-1">Category</label>
-                <select
+                <label htmlFor="gallery-category-2" className="block font-bold text-[#3A2025] mb-1">Category</label>
+                <select id="gallery-category-2"
                   value={editingGalleryItem.cat}
                   onChange={(e) => setEditingGalleryItem({ ...editingGalleryItem, cat: e.target.value })}
                   className="lux-input px-3.5 py-2.5"
@@ -482,8 +504,8 @@ export default function GalleryTab({
               </div>
 
               <div>
-                <label className="block font-bold text-[#3A2025] mb-1">Price Tag (Reflects on Website)</label>
-                <input
+                <label htmlFor="gallery-price-tag-reflects-on-website" className="block font-bold text-[#3A2025] mb-1">Price Tag (Reflects on Website)</label>
+                <input id="gallery-price-tag-reflects-on-website"
                   type="text"
                   value={editingGalleryItem.price || ""}
                   onChange={(e) => setEditingGalleryItem({ ...editingGalleryItem, price: e.target.value })}
@@ -493,8 +515,8 @@ export default function GalleryTab({
               </div>
 
               <div>
-                <label className="block font-bold text-[#3A2025] mb-1">Description</label>
-                <textarea
+                <label htmlFor="gallery-description" className="block font-bold text-[#3A2025] mb-1">Description</label>
+                <textarea id="gallery-description"
                   rows={2}
                   value={editingGalleryItem.desc || ""}
                   onChange={(e) => setEditingGalleryItem({ ...editingGalleryItem, desc: e.target.value })}

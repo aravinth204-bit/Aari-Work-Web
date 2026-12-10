@@ -1,6 +1,6 @@
 "use client";
 
-import { Search, Crown, MessageCircle, Phone } from "lucide-react";
+import { Search, Crown, MessageCircle, Phone, Hourglass, Gem } from "lucide-react";
 import { FilterPill } from "./ui";
 import type { CustomerProfile, CustomerTypeFilter } from "./types";
 
@@ -49,17 +49,20 @@ export default function CustomersTab({
             onClick={() => onTypeFilterChange("all")}
           />
           <FilterPill
-            label={`👑 Repeat (${allCustomers.filter((c) => c.isRepeat).length})`}
+            icon={<Crown />}
+            label={`Repeat (${allCustomers.filter((c) => c.isRepeat).length})`}
             active={typeFilter === "repeat"}
             onClick={() => onTypeFilterChange("repeat")}
           />
           <FilterPill
-            label={`⏳ Pending Balance (${allCustomers.filter((c) => c.totalSpent - c.totalAdvance > 0).length})`}
+            icon={<Hourglass />}
+            label={`Pending Balance (${allCustomers.filter((c) => c.totalSpent - c.totalAdvance > 0).length})`}
             active={typeFilter === "pending"}
             onClick={() => onTypeFilterChange("pending")}
           />
           <FilterPill
-            label="💎 High Value (₹5k+)"
+            icon={<Gem />}
+            label="High Value (₹5k+)"
             active={typeFilter === "high_value"}
             onClick={() => onTypeFilterChange("high_value")}
           />
@@ -198,15 +201,15 @@ export default function CustomersTab({
 
               <div className="mt-3.5 p-3 rounded-2xl bg-[#FBF6EE] ring-1 ring-[#D8C19A]/40 grid grid-cols-2 gap-2 text-xs">
                 <div>
-                  <div className="text-[10px] text-[#7E5C30] uppercase">Orders</div>
+                  <div className="text-[11px] text-[#7E5C30] uppercase">Orders</div>
                   <div className="font-bold text-[#3A2025]">{client.orders.length} orders</div>
                 </div>
                 <div>
-                  <div className="text-[10px] text-[#7E5C30] uppercase">Lifetime Spent</div>
+                  <div className="text-[11px] text-[#7E5C30] uppercase">Lifetime Spent</div>
                   <div className="font-bold text-[#0F7A6C]">₹{totalSpent.toLocaleString("en-IN")}</div>
                 </div>
                 <div className="col-span-2 pt-1 border-t border-[#D8C19A]/20 flex justify-between items-center">
-                  <span className="text-[10px] text-[#7E5C30]">Balance Due:</span>
+                  <span className="text-[11px] text-[#7E5C30]">Balance Due:</span>
                   <span className="font-bold">
                     {balanceDue > 0 ? (
                       <span className="text-red-600">₹{balanceDue.toLocaleString("en-IN")}</span>
@@ -221,7 +224,7 @@ export default function CustomersTab({
                 <button
                   type="button"
                   onClick={() => onOpenCustomer(client)}
-                  className="flex-1 btn-atelier-primary min-h-10 text-xs"
+                  className="flex-1 btn-atelier-primary min-h-11 text-xs"
                 >
                   View Details →
                 </button>
@@ -229,7 +232,7 @@ export default function CustomersTab({
                   href={`https://wa.me/${client.mobile.replace(/[^0-9]/g, "")}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-10 h-10 shrink-0 flex items-center justify-center rounded-xl bg-emerald-600 text-white shadow-xs active:scale-95 transition"
+                  className="w-11 h-11 shrink-0 flex items-center justify-center rounded-xl bg-emerald-600 text-white shadow-xs active:scale-95 transition"
                   title="WhatsApp"
                   aria-label={`WhatsApp ${client.name}`}
                 >
@@ -237,7 +240,7 @@ export default function CustomersTab({
                 </a>
                 <a
                   href={`tel:${client.mobile}`}
-                  className="w-10 h-10 shrink-0 flex items-center justify-center rounded-xl bg-white text-[#3A2025] ring-1 ring-[#D8C19A]/60 shadow-xs active:scale-95 transition"
+                  className="w-11 h-11 shrink-0 flex items-center justify-center rounded-xl bg-white text-[#3A2025] ring-1 ring-[#D8C19A]/60 shadow-xs active:scale-95 transition"
                   title="Call"
                   aria-label={`Call ${client.name}`}
                 >

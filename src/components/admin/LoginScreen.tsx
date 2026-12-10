@@ -52,10 +52,10 @@ export default function LoginScreen({
 
         <form onSubmit={handleSubmit} className="mt-8 space-y-5">
           <div>
-            <label className="block text-xs font-semibold text-[#3A2025] mb-2 uppercase tracking-wider">
+            <label htmlFor="login-admin-security-token" className="block text-xs font-semibold text-[#3A2025] mb-2 uppercase tracking-wider">
               Admin Security Token
             </label>
-            <input
+            <input id="login-admin-security-token"
               type="password"
               value={token}
               onChange={(e) => setToken(e.target.value)}
@@ -91,7 +91,7 @@ export default function LoginScreen({
         <div className="mt-6 text-center">
           <Link
             href="/"
-            className="text-xs font-medium text-[#7E5C30] hover:text-[#6B2638] transition-colors"
+            className="inline-flex items-center min-h-11 px-3 text-xs font-medium text-[#7E5C30] hover:text-[#6B2638] transition-colors"
           >
             ← Return to Customer Website
           </Link>

@@ -9,6 +9,9 @@ import {
   Image as ImageIcon,
   TrendingUp,
   LogOut,
+  Globe,
+  ExternalLink,
+  X,
 } from "lucide-react";
 import { site } from "@/lib/site";
 import { NavItem } from "./ui";
@@ -73,7 +76,7 @@ export default function AdminSidebar({
                 <h2 className="font-serif-display text-lg font-bold tracking-tight text-white">
                   Tales by Threads
                 </h2>
-                <span className="text-[10px] text-[#D8C19A] tracking-widest uppercase font-semibold">
+                <span className="text-[11px] text-[#D8C19A] tracking-widest uppercase font-semibold">
                   Atelier Control
                 </span>
               </div>
@@ -81,10 +84,10 @@ export default function AdminSidebar({
 
             <button
               onClick={onClose}
-              className="md:hidden w-10 h-10 flex items-center justify-center rounded-xl text-white/70 hover:text-white hover:bg-white/10"
+              className="md:hidden w-11 h-11 flex items-center justify-center rounded-xl text-white/70 hover:text-white hover:bg-white/10"
               aria-label="Close menu"
             >
-              ✕
+              <X aria-hidden="true" className="w-5 h-5" />
             </button>
           </div>
 
@@ -117,7 +120,7 @@ export default function AdminSidebar({
               label="Live Gallery Studio"
               active={activeTab === "gallery"}
               badge={`${galleryCount}`}
-              badgeColor="bg-[#B08A57]"
+              badgeColor="bg-[#8A5A1F]"
               onClick={() => go("gallery")}
             />
             <NavItem
@@ -134,18 +137,18 @@ export default function AdminSidebar({
           <Link
             href="/"
             target="_blank"
-            className="flex items-center justify-between px-3.5 py-3 rounded-xl bg-white/[0.06] hover:bg-white/10 ring-1 ring-white/10 text-xs text-[#E9D3AC] transition-colors"
+            className="flex items-center justify-between min-h-11 px-3.5 py-3 rounded-xl bg-white/[0.06] hover:bg-white/10 ring-1 ring-white/10 text-xs text-[#E9D3AC] transition-colors"
           >
             <span className="flex items-center gap-2">
-              <span>🌐</span>
+              <Globe aria-hidden="true" className="w-4 h-4" />
               <span>View Live Website</span>
             </span>
-            <span aria-hidden="true">↗</span>
+            <ExternalLink aria-hidden="true" className="w-3.5 h-3.5" />
           </Link>
 
           <button
             onClick={onLogout}
-            className="w-full flex items-center justify-center gap-2 px-3.5 py-3 rounded-xl bg-red-500/10 hover:bg-red-500/20 ring-1 ring-red-400/20 text-red-200 text-xs font-semibold transition-colors"
+            className="w-full flex items-center justify-center gap-2 min-h-11 px-3.5 py-3 rounded-xl bg-red-500/10 hover:bg-red-500/20 ring-1 ring-red-400/20 text-red-200 text-xs font-semibold transition-colors"
           >
             <LogOut className="w-4 h-4" />
             <span>Logout Atelier</span>

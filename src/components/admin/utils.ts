@@ -1,7 +1,73 @@
-import type { AdminMetrics, CustomerProfile, EnquiryRecord } from "./types";
+import type { AdminMetrics, CustomerProfile, EnquiryRecord, GalleryItem } from "./types";
+import { notify } from "./premium";
+import { formatMeasurementsToText, parseMeasurements } from "@/lib/measurements";
 
+/** YYYY-MM-DD in the phone's own time zone (toISOString would give the UTC
+ *  date, which is still "yesterday" in India before 5:30 am). */
 export function isoDate(date: Date): string {
-  return date.toISOString().split("T")[0];
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+/** Last 10 digits of a phone number, used to recognise the same customer. */
+export function mobileKey(mobile: string): string {
+  const digits = mobile.replace(/[^0-9]/g, "");
+  return digits.length >= 10 ? digits.slice(-10) : mobile;
+}
+
+/** wa.me wants the country code; Indian numbers are often typed without it. */
+function waNumber(mobile: string): string {
+  const digits = mobile.replace(/[^0-9]/g, "");
+  return digits.length === 10 ? `91${digits}` : digits;
+}
+
+export interface ReturningCustomer {
+  key: string;
+  name: string;
+  city: string;
+  orderCount: number;
+  lastOrder: EnquiryRecord;
+  /** Body measurements from her latest order that has them (design notes are
+   *  order-specific and are left out). Empty if none were ever saved. */
+  measurements: string;
+  measurementsFrom: EnquiryRecord | null;
+}
+
+/** Finds an earlier customer by a fully typed (10-digit) mobile number. */
+export function findReturningCustomer(
+  enquiries: EnquiryRecord[],
+  mobile: string,
+): ReturningCustomer | null {
+  const key = mobileKey(mobile);
+  if (!/^\d{10}$/.test(key)) return null;
+  const orders = enquiries
+    .filter((e) => mobileKey(e.mobile) === key)
+    .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
+  if (!orders.length) return null;
+
+  let measurements = "";
+  let measurementsFrom: EnquiryRecord | null = null;
+  for (const order of orders) {
+    const { structured } = parseMeasurements(order.measurements);
+    if (Object.values(structured).some((v) => v && String(v).trim())) {
+      measurements = formatMeasurementsToText(structured);
+      measurementsFrom = order;
+      break;
+    }
+  }
+
+  const last = orders[0];
+  return {
+    key,
+    name: last.name,
+    city: orders.find((o) => o.city)?.city || "",
+    orderCount: orders.length,
+    lastOrder: last,
+    measurements,
+    measurementsFrom,
+  };
 }
 
 export function tomorrowIso(): string {
@@ -15,8 +81,7 @@ export function buildCustomerProfiles(enquiries: EnquiryRecord[]): CustomerProfi
   const map = new Map<string, CustomerProfile>();
 
   enquiries.forEach((enq) => {
-    const cleanedMobile = enq.mobile.replace(/[^0-9]/g, "");
-    const key = cleanedMobile.length >= 10 ? cleanedMobile.slice(-10) : enq.mobile;
+    const key = mobileKey(enq.mobile);
 
     const existing = map.get(key);
     const orderVal = enq.orderAmount || 0;
@@ -120,14 +185,77 @@ export function generateWhatsAppMessage(order: EnquiryRecord, stage: string): st
     msg = `Vanakkam ${brideName}! Greetings from Tales by Threads Aari Studio. Regarding your enquiry for ${work}...`;
   }
 
-  const cleanNum = order.mobile.replace(/[^0-9]/g, "");
-  return `https://wa.me/${cleanNum}?text=${encodeURIComponent(msg)}`;
+  return `https://wa.me/${waNumber(order.mobile)}?text=${encodeURIComponent(msg)}`;
+}
+
+/** WhatsApp reminder for an order due today or tomorrow. */
+export function deliveryReminderUrl(order: EnquiryRecord, when: "today" | "tomorrow"): string {
+  const balance = Math.max(0, (order.orderAmount || 0) - (order.advanceAmount || 0));
+  const date = order.deliveryDate
+    ? new Date(`${order.deliveryDate}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short" })
+    : "";
+  const msg =
+    `Vanakkam ${order.name}! Your ${order.workType} from Tales by Threads is ready for delivery ` +
+    `${when}${date ? ` (${date})` : ""}. ` +
+    (balance > 0 ? `Balance amount: ₹${balance.toLocaleString("en-IN")}. ` : "") +
+    `Kindly let us know a convenient time to collect it from our Gobichettipalayam studio. Thank you!`;
+  return `https://wa.me/${waNumber(order.mobile)}?text=${encodeURIComponent(msg)}`;
+}
+
+const LAST_BACKUP_KEY = "aari_last_backup";
+
+/** When this phone last downloaded a full backup (ISO string), if ever. */
+export function readLastBackup(): string | null {
+  try {
+    return localStorage.getItem(LAST_BACKUP_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function downloadBlob(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.setAttribute("download", filename);
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+
+/**
+ * Downloads every order (with measurements and notes) and every gallery entry
+ * as one JSON file. Photos themselves stay on Cloudinary; the file keeps their
+ * links. Returns the time it was taken.
+ */
+export function downloadFullBackup(orders: EnquiryRecord[], gallery: GalleryItem[]): string {
+  const takenAt = new Date().toISOString();
+  const payload = {
+    app: "tales-by-threads-admin",
+    version: 1,
+    exportedAt: takenAt,
+    counts: { orders: orders.length, gallery: gallery.length },
+    orders,
+    gallery,
+  };
+  downloadBlob(
+    new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }),
+    `tales-by-threads-backup-${isoDate(new Date())}.json`,
+  );
+  try {
+    localStorage.setItem(LAST_BACKUP_KEY, takenAt);
+  } catch {
+    /* private mode: the backup still downloaded */
+  }
+  notify(`Backup downloaded: ${orders.length} orders, ${gallery.length} gallery photos.`, "success");
+  return takenAt;
 }
 
 /** Downloads the given orders as a CSV spreadsheet. */
 export function exportOrdersToCSV(records: EnquiryRecord[], filenamePrefix = "atelier-orders") {
   if (!records.length) {
-    alert("No orders available to export.");
+    notify("No orders available to export.");
     return;
   }
 
@@ -179,13 +307,8 @@ export function exportOrdersToCSV(records: EnquiryRecord[], filenamePrefix = "at
   });
 
   const csvContent = "﻿" + [headers.join(","), ...rows].join("\r\n");
-  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.setAttribute("download", `${filenamePrefix}-${isoDate(new Date())}.csv`);
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
+  downloadBlob(
+    new Blob([csvContent], { type: "text/csv;charset=utf-8;" }),
+    `${filenamePrefix}-${isoDate(new Date())}.csv`,
+  );
 }

@@ -267,29 +267,6 @@ html.hero-go .motion-settle-zoom {
   }
 }
 
-/* Right-to-Left Continuous Marquee */
-@keyframes marqueeLeft {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-  100% {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-.animate-marquee-left {
-  display: flex;
-  width: max-content;
-  animation: marqueeLeft 32s linear infinite;
-  will-change: transform;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-marquee-left {
-    animation: none !important;
-  }
-}
-
 /* Lenis Butter-Smooth Scroll Styles (matches Google Antigravity & Awwwards sites) */
 html.lenis, html.lenis body {
   height: auto;
@@ -618,6 +595,7 @@ html.lenis, html.lenis body {
 /* Search / form fields */
 .lux-input {
   width: 100%;
+  min-height: 2.75rem;
   border-radius: 0.875rem;
   border: 1px solid rgba(216, 193, 154, 0.9);
   background: rgba(255, 255, 255, 0.85);
@@ -660,4 +638,29 @@ html.lenis, html.lenis body {
 .lux-orb-slow { animation-duration: 19s; animation-direction: reverse; }
 @media (prefers-reduced-motion: reduce) {
   .lux-orb { animation: none; }
+}
+
+/* Skeleton shimmer for admin loading states */
+@keyframes luxShimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+.lux-shimmer { animation: luxShimmer 1.6s ease-in-out infinite; }
+
+/* Branded, clearly visible keyboard focus across the admin (WCAG focus-visible) */
+.lux-admin :is(a, button, [role="button"], select, summary):focus-visible {
+  outline: 2px solid #8a5a1f;
+  outline-offset: 2px;
+}
+.lux-admin input:focus-visible,
+.lux-admin textarea:focus-visible {
+  outline: 2px solid #8a5a1f;
+  outline-offset: 1px;
+}
+/* No 300ms tap delay on phones */
+.lux-admin :is(a, button, [role="button"], input, select, textarea, label) {
+  touch-action: manipulation;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lux-shimmer { animation: none; }
 }

@@ -1,7 +1,25 @@
 "use client";
 
 import { useState } from "react";
-import { Plus } from "lucide-react";
+import { History, Plus, X } from "lucide-react";
+import { notify } from "./premium";
+import type { EnquiryRecord } from "./types";
+import { findReturningCustomer, mobileKey, type ReturningCustomer } from "./utils";
+
+type OrderDraft = typeof EMPTY_ORDER;
+type FillableField = "name" | "city" | "measurements";
+
+/** What was filled from a returning customer's earlier orders, so it can be
+ *  undone if the number changes or the admin taps "Clear". */
+interface AutoFill {
+  match: ReturningCustomer;
+  filled: Partial<Record<FillableField, string>>;
+}
+
+function shortDate(iso: string): string {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+}
 
 const EMPTY_ORDER = {
   name: "",
@@ -23,17 +41,64 @@ const EMPTY_ORDER = {
  */
 export default function CreateOrderModal({
   open,
+  enquiries,
   onClose,
   onCreated,
   onSessionExpired,
 }: {
   open: boolean;
+  /** Existing orders, used to recognise a returning bride by her number. */
+  enquiries: EnquiryRecord[];
   onClose: () => void;
   onCreated: () => void;
   onSessionExpired: () => void;
 }) {
   const [newOrderData, setNewOrderData] = useState(EMPTY_ORDER);
   const [creatingOrder, setCreatingOrder] = useState(false);
+  const [autoFill, setAutoFill] = useState<AutoFill | null>(null);
+
+  /** Puts back the defaults for fields that still hold auto-filled values. */
+  function withoutAutoFill(draft: OrderDraft, fill: AutoFill): OrderDraft {
+    const next = { ...draft };
+    for (const [field, value] of Object.entries(fill.filled) as [FillableField, string][]) {
+      if (next[field] === value) next[field] = EMPTY_ORDER[field];
+    }
+    return next;
+  }
+
+  function handleMobileChange(value: string) {
+    let next: OrderDraft = { ...newOrderData, mobile: value };
+    const key = mobileKey(value);
+
+    // Same customer still typed: keep what was filled.
+    if (autoFill && autoFill.match.key === key) {
+      setNewOrderData(next);
+      return;
+    }
+    if (autoFill) next = withoutAutoFill(next, autoFill);
+
+    const match = findReturningCustomer(enquiries, value);
+    if (!match) {
+      setAutoFill(null);
+      setNewOrderData(next);
+      return;
+    }
+
+    // Only fill fields the admin has not typed into.
+    const filled: AutoFill["filled"] = {};
+    if (!next.name.trim() && match.name) next.name = filled.name = match.name;
+    if (next.city === EMPTY_ORDER.city && match.city && match.city !== next.city) next.city = filled.city = match.city;
+    if (!next.measurements.trim() && match.measurements) next.measurements = filled.measurements = match.measurements;
+
+    setAutoFill({ match, filled });
+    setNewOrderData(next);
+  }
+
+  function clearAutoFill() {
+    if (!autoFill) return;
+    setNewOrderData(withoutAutoFill(newOrderData, autoFill));
+    setAutoFill({ ...autoFill, filled: {} });
+  }
 
   async function handleCreateDirectOrder(e: React.FormEvent) {
     e.preventDefault();
@@ -53,16 +118,17 @@ export default function CreateOrderModal({
       }
       if (!res.ok) {
         const data = await res.json().catch(() => null);
-        alert(data?.error || "Could not create the order. Please try again.");
+        notify(data?.error || "Could not create the order. Please try again.");
         return;
       }
 
       setNewOrderData(EMPTY_ORDER);
+      setAutoFill(null);
       onClose();
       onCreated();
     } catch (err) {
       console.error("Create order error:", err);
-      alert("Network error. The order was not created.");
+      notify("Network error. The order was not created.");
     } finally {
       setCreatingOrder(false);
     }
@@ -87,17 +153,77 @@ export default function CreateOrderModal({
           <button
             onClick={onClose}
             aria-label="Close"
-            className="w-10 h-10 shrink-0 flex items-center justify-center rounded-xl text-lg text-[#7E5C30] hover:text-[#3A2025] hover:bg-[#F8F3EC]"
+            className="w-11 h-11 shrink-0 flex items-center justify-center rounded-xl text-lg text-[#7E5C30] hover:text-[#3A2025] hover:bg-[#F8F3EC]"
           >
-            ✕
+            <X aria-hidden="true" className="w-5 h-5" />
           </button>
         </div>
 
         <form onSubmit={handleCreateDirectOrder} className="space-y-4 text-xs">
           <div className="grid grid-cols-2 gap-3 sm:gap-4">
             <div className="col-span-2 sm:col-span-1">
-              <label className="block font-bold text-[#3A2025] mb-1">Bride / Customer Name *</label>
-              <input
+              <label htmlFor="new-order-mobile-number" className="block font-bold text-[#3A2025] mb-1">Mobile Number *</label>
+              <input id="new-order-mobile-number"
+                type="tel"
+                inputMode="tel"
+                autoComplete="off"
+                required
+                value={newOrderData.mobile}
+                onChange={(e) => handleMobileChange(e.target.value)}
+                aria-describedby="new-order-mobile-hint"
+                placeholder="+91 98765 43210"
+                className="lux-input px-3.5 py-2.5 font-mono"
+              />
+              {!autoFill && (
+                <p id="new-order-mobile-hint" className="mt-1 text-[11px] text-[#7E5C30]">
+                  Returning bride? Her name and measurements fill in from her number.
+                </p>
+              )}
+            </div>
+
+            {autoFill && (
+              <div
+                id="new-order-mobile-hint"
+                role="status"
+                className="col-span-2 flex items-start gap-3 rounded-2xl bg-emerald-50/80 ring-1 ring-emerald-200 p-3"
+              >
+                <History aria-hidden="true" className="w-5 h-5 mt-0.5 shrink-0 text-[#0F7A6C]" />
+                <div className="min-w-0 flex-1 text-xs text-[#1F4D45] leading-relaxed">
+                  <p className="font-bold text-[#0F5C52]">
+                    Returning bride: {autoFill.match.name} · {autoFill.match.orderCount} earlier{" "}
+                    {autoFill.match.orderCount === 1 ? "order" : "orders"}
+                  </p>
+                  <p>
+                    Last order ORD-#{autoFill.match.lastOrder.id}, {autoFill.match.lastOrder.workType}
+                    {shortDate(autoFill.match.lastOrder.createdAt) && `, ${shortDate(autoFill.match.lastOrder.createdAt)}`}.
+                  </p>
+                  <p className="mt-0.5">
+                    {Object.keys(autoFill.filled).length > 0
+                      ? `Filled: ${Object.keys(autoFill.filled).join(", ")}${
+                          autoFill.filled.measurements && autoFill.match.measurementsFrom
+                            ? ` (measurements from ORD-#${autoFill.match.measurementsFrom.id}, please re-check)`
+                            : ""
+                        }.`
+                      : autoFill.match.measurements
+                        ? "Her saved details are not filled in."
+                        : "No measurements were saved on her earlier orders."}
+                  </p>
+                </div>
+                {Object.keys(autoFill.filled).length > 0 && (
+                  <button
+                    type="button"
+                    onClick={clearAutoFill}
+                    className="shrink-0 min-h-11 px-3 rounded-xl text-xs font-semibold text-[#0F5C52] bg-white ring-1 ring-emerald-200 hover:bg-emerald-50"
+                  >
+                    Clear
+                  </button>
+                )}
+              </div>
+            )}
+
+            <div className="col-span-2 sm:col-span-1">
+              <label htmlFor="new-order-bride-customer-name" className="block font-bold text-[#3A2025] mb-1">Bride / Customer Name *</label>
+              <input id="new-order-bride-customer-name"
                 type="text"
                 required
                 value={newOrderData.name}
@@ -108,22 +234,8 @@ export default function CreateOrderModal({
             </div>
 
             <div className="col-span-2 sm:col-span-1">
-              <label className="block font-bold text-[#3A2025] mb-1">Mobile Number *</label>
-              <input
-                type="tel"
-                inputMode="tel"
-                autoComplete="off"
-                required
-                value={newOrderData.mobile}
-                onChange={(e) => setNewOrderData({ ...newOrderData, mobile: e.target.value })}
-                placeholder="+91 98765 43210"
-                className="lux-input px-3.5 py-2.5 font-mono"
-              />
-            </div>
-
-            <div className="col-span-2 sm:col-span-1">
-              <label className="block font-bold text-[#3A2025] mb-1">Work Type</label>
-              <select
+              <label htmlFor="new-order-work-type" className="block font-bold text-[#3A2025] mb-1">Work Type</label>
+              <select id="new-order-work-type"
                 value={newOrderData.workType}
                 onChange={(e) => setNewOrderData({ ...newOrderData, workType: e.target.value })}
                 className="lux-input px-3.5 py-2.5"
@@ -137,8 +249,8 @@ export default function CreateOrderModal({
             </div>
 
             <div className="col-span-2 sm:col-span-1">
-              <label className="block font-bold text-[#3A2025] mb-1">City / Location</label>
-              <input
+              <label htmlFor="new-order-city-location" className="block font-bold text-[#3A2025] mb-1">City / Location</label>
+              <input id="new-order-city-location"
                 type="text"
                 value={newOrderData.city}
                 onChange={(e) => setNewOrderData({ ...newOrderData, city: e.target.value })}
@@ -147,8 +259,8 @@ export default function CreateOrderModal({
             </div>
 
             <div>
-              <label className="block font-bold text-red-600 mb-1">Delivery Target Date</label>
-              <input
+              <label htmlFor="new-order-delivery-target-date" className="block font-bold text-red-600 mb-1">Delivery Target Date</label>
+              <input id="new-order-delivery-target-date"
                 type="date"
                 value={newOrderData.deliveryDate}
                 onChange={(e) => setNewOrderData({ ...newOrderData, deliveryDate: e.target.value })}
@@ -157,8 +269,8 @@ export default function CreateOrderModal({
             </div>
 
             <div>
-              <label className="block font-bold text-[#3A2025] mb-1">Function / Wedding Date</label>
-              <input
+              <label htmlFor="new-order-function-wedding-date" className="block font-bold text-[#3A2025] mb-1">Function / Wedding Date</label>
+              <input id="new-order-function-wedding-date"
                 type="date"
                 value={newOrderData.functionDate}
                 onChange={(e) => setNewOrderData({ ...newOrderData, functionDate: e.target.value })}
@@ -167,8 +279,8 @@ export default function CreateOrderModal({
             </div>
 
             <div>
-              <label className="block font-bold text-[#3A2025] mb-1">Total Order Price (₹)</label>
-              <input
+              <label htmlFor="new-order-total-order-price" className="block font-bold text-[#3A2025] mb-1">Total Order Price (₹)</label>
+              <input id="new-order-total-order-price"
                 type="number"
                 inputMode="numeric"
                 min={0}
@@ -180,8 +292,8 @@ export default function CreateOrderModal({
             </div>
 
             <div>
-              <label className="block font-bold text-[#0F7A6C] mb-1">Advance Received (₹)</label>
-              <input
+              <label htmlFor="new-order-advance-received" className="block font-bold text-[#0F7A6C] mb-1">Advance Received (₹)</label>
+              <input id="new-order-advance-received"
                 type="number"
                 inputMode="numeric"
                 min={0}
@@ -194,9 +306,9 @@ export default function CreateOrderModal({
           </div>
 
           <div>
-            <label className="block font-bold text-[#3A2025] mb-1">Measurements & Specifications</label>
-            <textarea
-              rows={2}
+            <label htmlFor="new-order-measurements-specifications" className="block font-bold text-[#3A2025] mb-1">Measurements & Specifications</label>
+            <textarea id="new-order-measurements-specifications"
+              rows={newOrderData.measurements.length > 80 ? 4 : 2}
               value={newOrderData.measurements}
               onChange={(e) => setNewOrderData({ ...newOrderData, measurements: e.target.value })}
               placeholder="Front neck, back deep neck, sleeve length, chest, waist..."

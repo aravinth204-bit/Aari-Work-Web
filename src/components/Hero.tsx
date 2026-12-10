@@ -11,7 +11,7 @@ export default function HeroHoopPortal() {
   const [scrollProgress, setScrollProgress] = useState(0);
 
   const proof = [
-    { value: "2,500+", label: "Brides dressed" },
+    { value: "150+", label: "Brides dressed" },
     { value: "100%", label: "Hand-worked" },
     { value: "All-India", label: "Delivery" },
   ];
@@ -85,7 +85,7 @@ export default function HeroHoopPortal() {
             style={{ "--delay": "100ms" } as React.CSSProperties}
           >
             <p className="liquid-flex inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold text-[#3A2025] liquid-glass">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#0F7A6C] animate-pulse" aria-hidden="true" />
+              <span className="h-1.5 w-1.5 rounded-full bg-[#0F7A6C] animate-pulse motion-reduce:animate-none" aria-hidden="true" />
               {`Handcrafted in ${site.city}`}
             </p>
           </div>
@@ -137,7 +137,7 @@ export default function HeroHoopPortal() {
           >
             {proof.map((item) => (
               <div key={item.label} className="space-y-0.5">
-                <dt className="text-[11px] font-medium uppercase tracking-wider text-[#3A2025]/60">
+                <dt className="text-xs font-medium uppercase tracking-wider text-[#3A2025]/60">
                   {item.label}
                 </dt>
                 <dd className="font-serif-display text-2xl font-bold text-[#3A2025]">
