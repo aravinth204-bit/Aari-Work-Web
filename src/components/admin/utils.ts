@@ -1,4 +1,5 @@
 import type { AdminMetrics, CustomerProfile, EnquiryRecord } from "./types";
+import { notify } from "./premium";
 
 export function isoDate(date: Date): string {
   return date.toISOString().split("T")[0];
@@ -127,7 +128,7 @@ export function generateWhatsAppMessage(order: EnquiryRecord, stage: string): st
 /** Downloads the given orders as a CSV spreadsheet. */
 export function exportOrdersToCSV(records: EnquiryRecord[], filenamePrefix = "atelier-orders") {
   if (!records.length) {
-    alert("No orders available to export.");
+    notify("No orders available to export.");
     return;
   }
 

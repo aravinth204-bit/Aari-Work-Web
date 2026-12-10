@@ -80,7 +80,7 @@ export default function DashboardTab({
             </div>
             <button
               onClick={onShowTodayDeliveries}
-              className="shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold text-[#6B2638] bg-[#6B2638]/[0.06] ring-1 ring-[#6B2638]/15 hover:bg-[#6B2638]/10 transition"
+              className="shrink-0 whitespace-nowrap rounded-full min-h-11 px-3.5 py-2 text-xs font-semibold text-[#6B2638] bg-[#6B2638]/[0.06] ring-1 ring-[#6B2638]/15 hover:bg-[#6B2638]/10 transition"
             >
               All orders →
             </button>
@@ -109,7 +109,7 @@ export default function DashboardTab({
                         <h4 className="text-sm font-bold text-[#3A2025] flex items-center gap-2 min-w-0">
                           <span className="truncate">{order.name}</span>
                           {isToday && (
-                            <span className="shrink-0 text-[10px] bg-red-600 text-white px-2 py-0.5 rounded-full font-bold animate-pulse">
+                            <span className="shrink-0 text-[11px] bg-red-600 text-white px-2 py-0.5 rounded-full font-bold animate-pulse">
                               DUE TODAY
                             </span>
                           )}
@@ -122,7 +122,7 @@ export default function DashboardTab({
 
                     <div className="flex items-center justify-between sm:justify-end gap-3 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#D8C19A]/20">
                       <div className="text-left sm:text-right">
-                        <span className="text-[10px] uppercase font-bold text-[#7E5C30] block">
+                        <span className="text-[11px] uppercase font-bold text-[#7E5C30] block">
                           Delivery Date
                         </span>
                         <span className="text-xs font-mono font-bold text-[#3A2025]">
@@ -131,7 +131,7 @@ export default function DashboardTab({
                       </div>
                       <button
                         onClick={() => onOpenOrder(order)}
-                        className="btn-atelier-gold min-h-10"
+                        className="btn-atelier-gold min-h-11"
                       >
                         View Order
                       </button>
@@ -142,7 +142,7 @@ export default function DashboardTab({
 
             {pendingDeliveries.length === 0 && (
               <p className="text-sm text-center py-8 text-[#7E5C30]">
-                No urgent delivery pending. Good job! 🌟
+                No urgent delivery pending. Good job!
               </p>
             )}
           </div>
@@ -155,7 +155,7 @@ export default function DashboardTab({
             <div>
               <div className="flex items-center justify-between">
                 <div className="w-10 h-10 rounded-2xl bg-[#6B2638]/10 text-[#6B2638] flex items-center justify-center"><ImageIcon className="w-5 h-5" /></div>
-                <span className="text-xs font-mono text-[#B08A57] font-bold bg-[#F8F3EC] px-2.5 py-1 rounded-full">
+                <span className="text-xs font-mono text-[#7A5418] font-bold bg-[#F8F3EC] px-2.5 py-1 rounded-full">
                   {galleryCount} Masterpieces
                 </span>
               </div>

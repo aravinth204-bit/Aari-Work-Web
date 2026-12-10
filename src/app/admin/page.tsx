@@ -13,7 +13,14 @@ import CustomersTab from "@/components/admin/CustomersTab";
 import GalleryTab from "@/components/admin/GalleryTab";
 import RevenueTab from "@/components/admin/RevenueTab";
 import CreateOrderModal from "@/components/admin/CreateOrderModal";
-import { MobileTabBar, useAdminTilt } from "@/components/admin/premium";
+import {
+  AdminSkeleton,
+  MobileTabBar,
+  Toaster,
+  notify,
+  useAdminTilt,
+  useOverlayHistory,
+} from "@/components/admin/premium";
 import {
   ADMIN_TABS,
   statusOptions,
@@ -59,6 +66,8 @@ export default function AdminPage() {
   // Orders
   const [enquiries, setEnquiries] = useState<EnquiryRecord[]>([]);
   const [loading, setLoading] = useState(false);
+  // True until the first records arrive, so the dashboard shows a skeleton, not zeros.
+  const [initialLoading, setInitialLoading] = useState(true);
   const [error, setError] = useState("");
 
   // Orders search & filter (kept here so the dashboard can jump to a filter)
@@ -121,6 +130,7 @@ export default function AdminPage() {
 
   const loadAll = useCallback(async () => {
     await Promise.all([fetchEnquiries(), fetchGallery()]);
+    setInitialLoading(false);
   }, [fetchEnquiries, fetchGallery]);
 
   // One-time setup on mount: restore the tab from the URL hash / browser
@@ -157,7 +167,9 @@ export default function AdminPage() {
   function switchTab(tab: AdminTab) {
     setActiveTab(tab);
     localStorage.setItem("aari_admin_tab", tab);
-    window.location.hash = tab;
+    // Replace, not push: Back should close drawers or leave the admin, not
+    // walk back through every tab the user tapped.
+    window.history.replaceState(window.history.state, "", `#${tab}`);
     window.scrollTo({ top: 0 });
   }
 
@@ -205,7 +217,7 @@ export default function AdminPage() {
       }
       if (!res.ok) {
         const data = await res.json().catch(() => null);
-        alert(data?.error || "Could not save the order. Please try again.");
+        notify(data?.error || "Could not save the order. Please try again.");
         return;
       }
 
@@ -213,9 +225,24 @@ export default function AdminPage() {
       setSelectedOrder((prev) => (prev && prev.id === id ? { ...prev, ...updates } : prev));
     } catch (err) {
       console.error("Status update error", err);
-      alert("Network error. The change was not saved.");
+      notify("Network error. The change was not saved.");
     }
   }
+
+  // Phone Back button / Escape close the top-most layer first.
+  const overlayDepth =
+    (isMobileMenuOpen ? 1 : 0) +
+    (selectedCustomer ? 1 : 0) +
+    (selectedOrder ? 1 : 0) +
+    (isCreateOrderOpen ? 1 : 0) +
+    (jobCardOrder ? 1 : 0);
+  useOverlayHistory(overlayDepth, () => {
+    if (jobCardOrder) setJobCardOrder(null);
+    else if (isCreateOrderOpen) setIsCreateOrderOpen(false);
+    else if (selectedOrder) setSelectedOrder(null);
+    else if (selectedCustomer) setSelectedCustomer(null);
+    else setIsMobileMenuOpen(false);
+  });
 
   // -------------------------------------------------------------
   // Derived data
@@ -276,7 +303,11 @@ export default function AdminPage() {
   // Screens
   // -------------------------------------------------------------
   if (session === "checking") {
-    return <div className="lux-admin min-h-screen" aria-busy="true" />;
+    return (
+      <div className="lux-admin min-h-[100dvh] flex items-center justify-center" aria-busy="true" aria-label="Checking login">
+        <div className="lux-shimmer w-16 h-16 rounded-2xl bg-gradient-to-r from-[#F1E7DC] via-white to-[#F1E7DC] bg-[length:200%_100%] ring-1 ring-[#D8C19A]/60" />
+      </div>
+    );
   }
 
   if (session === "loggedOut") {
@@ -305,7 +336,7 @@ export default function AdminPage() {
           <div className="flex items-center gap-3 min-w-0">
             <button
               onClick={() => setIsMobileMenuOpen(true)}
-              className="md:hidden shrink-0 w-10 h-10 flex items-center justify-center rounded-xl bg-white text-[#3A2025] ring-1 ring-[#D8C19A] shadow-xs active:scale-95 transition"
+              className="md:hidden shrink-0 w-11 h-11 flex items-center justify-center rounded-xl bg-white text-[#3A2025] ring-1 ring-[#D8C19A] shadow-xs active:scale-95 transition"
               aria-label="Open menu"
             >
               <Menu className="w-5 h-5" />
@@ -326,7 +357,7 @@ export default function AdminPage() {
           <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
             <button
               onClick={() => setIsCreateOrderOpen(true)}
-              className="btn-atelier-primary min-h-10 !px-3 sm:!px-4"
+              className="btn-atelier-primary min-h-11 min-w-11 !px-3 sm:!px-4"
               aria-label="New walk-in order"
             >
               <Plus className="w-4 h-4 text-[#D8C19A]" />
@@ -335,7 +366,7 @@ export default function AdminPage() {
 
             <button
               onClick={loadAll}
-              className="btn-atelier-subtle min-h-10 !px-3"
+              className="btn-atelier-subtle min-h-11 min-w-11 !px-3"
               title="Refresh Records"
               aria-label="Refresh records"
             >
@@ -353,7 +384,9 @@ export default function AdminPage() {
 
         {/* Bottom padding on phones keeps the last card clear of the tab bar */}
         <main className="px-4 pt-4 pb-28 sm:px-8 sm:pt-8 md:pb-10 flex-1">
-          {activeTab === "dashboard" && (
+          {initialLoading && enquiries.length === 0 && activeTab !== "gallery" && <AdminSkeleton />}
+
+          {!initialLoading && activeTab === "dashboard" && (
             <DashboardTab
               enquiries={enquiries}
               metrics={metrics}
@@ -368,7 +401,7 @@ export default function AdminPage() {
             />
           )}
 
-          {activeTab === "orders" && (
+          {!initialLoading && activeTab === "orders" && (
             <OrdersTab
               orders={filteredEnquiries}
               metrics={metrics}
@@ -382,7 +415,7 @@ export default function AdminPage() {
             />
           )}
 
-          {activeTab === "customers" && (
+          {!initialLoading && activeTab === "customers" && (
             <CustomersTab
               allCustomers={customerProfiles}
               customers={filteredCustomerProfiles}
@@ -404,9 +437,11 @@ export default function AdminPage() {
             />
           </div>
 
-          {activeTab === "revenue" && <RevenueTab enquiries={enquiries} metrics={metrics} />}
+          {!initialLoading && activeTab === "revenue" && <RevenueTab enquiries={enquiries} metrics={metrics} />}
         </main>
       </div>
+
+      <Toaster />
 
       <MobileTabBar
         activeTab={activeTab}

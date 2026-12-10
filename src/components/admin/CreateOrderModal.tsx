@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Plus } from "lucide-react";
+import { Plus, X } from "lucide-react";
+import { notify } from "./premium";
 
 const EMPTY_ORDER = {
   name: "",
@@ -53,7 +54,7 @@ export default function CreateOrderModal({
       }
       if (!res.ok) {
         const data = await res.json().catch(() => null);
-        alert(data?.error || "Could not create the order. Please try again.");
+        notify(data?.error || "Could not create the order. Please try again.");
         return;
       }
 
@@ -62,7 +63,7 @@ export default function CreateOrderModal({
       onCreated();
     } catch (err) {
       console.error("Create order error:", err);
-      alert("Network error. The order was not created.");
+      notify("Network error. The order was not created.");
     } finally {
       setCreatingOrder(false);
     }
@@ -87,17 +88,17 @@ export default function CreateOrderModal({
           <button
             onClick={onClose}
             aria-label="Close"
-            className="w-10 h-10 shrink-0 flex items-center justify-center rounded-xl text-lg text-[#7E5C30] hover:text-[#3A2025] hover:bg-[#F8F3EC]"
+            className="w-11 h-11 shrink-0 flex items-center justify-center rounded-xl text-lg text-[#7E5C30] hover:text-[#3A2025] hover:bg-[#F8F3EC]"
           >
-            ✕
+            <X aria-hidden="true" className="w-5 h-5" />
           </button>
         </div>
 
         <form onSubmit={handleCreateDirectOrder} className="space-y-4 text-xs">
           <div className="grid grid-cols-2 gap-3 sm:gap-4">
             <div className="col-span-2 sm:col-span-1">
-              <label className="block font-bold text-[#3A2025] mb-1">Bride / Customer Name *</label>
-              <input
+              <label htmlFor="new-order-bride-customer-name" className="block font-bold text-[#3A2025] mb-1">Bride / Customer Name *</label>
+              <input id="new-order-bride-customer-name"
                 type="text"
                 required
                 value={newOrderData.name}
@@ -108,8 +109,8 @@ export default function CreateOrderModal({
             </div>
 
             <div className="col-span-2 sm:col-span-1">
-              <label className="block font-bold text-[#3A2025] mb-1">Mobile Number *</label>
-              <input
+              <label htmlFor="new-order-mobile-number" className="block font-bold text-[#3A2025] mb-1">Mobile Number *</label>
+              <input id="new-order-mobile-number"
                 type="tel"
                 inputMode="tel"
                 autoComplete="off"
@@ -122,8 +123,8 @@ export default function CreateOrderModal({
             </div>
 
             <div className="col-span-2 sm:col-span-1">
-              <label className="block font-bold text-[#3A2025] mb-1">Work Type</label>
-              <select
+              <label htmlFor="new-order-work-type" className="block font-bold text-[#3A2025] mb-1">Work Type</label>
+              <select id="new-order-work-type"
                 value={newOrderData.workType}
                 onChange={(e) => setNewOrderData({ ...newOrderData, workType: e.target.value })}
                 className="lux-input px-3.5 py-2.5"
@@ -137,8 +138,8 @@ export default function CreateOrderModal({
             </div>
 
             <div className="col-span-2 sm:col-span-1">
-              <label className="block font-bold text-[#3A2025] mb-1">City / Location</label>
-              <input
+              <label htmlFor="new-order-city-location" className="block font-bold text-[#3A2025] mb-1">City / Location</label>
+              <input id="new-order-city-location"
                 type="text"
                 value={newOrderData.city}
                 onChange={(e) => setNewOrderData({ ...newOrderData, city: e.target.value })}
@@ -147,8 +148,8 @@ export default function CreateOrderModal({
             </div>
 
             <div>
-              <label className="block font-bold text-red-600 mb-1">Delivery Target Date</label>
-              <input
+              <label htmlFor="new-order-delivery-target-date" className="block font-bold text-red-600 mb-1">Delivery Target Date</label>
+              <input id="new-order-delivery-target-date"
                 type="date"
                 value={newOrderData.deliveryDate}
                 onChange={(e) => setNewOrderData({ ...newOrderData, deliveryDate: e.target.value })}
@@ -157,8 +158,8 @@ export default function CreateOrderModal({
             </div>
 
             <div>
-              <label className="block font-bold text-[#3A2025] mb-1">Function / Wedding Date</label>
-              <input
+              <label htmlFor="new-order-function-wedding-date" className="block font-bold text-[#3A2025] mb-1">Function / Wedding Date</label>
+              <input id="new-order-function-wedding-date"
                 type="date"
                 value={newOrderData.functionDate}
                 onChange={(e) => setNewOrderData({ ...newOrderData, functionDate: e.target.value })}
@@ -167,8 +168,8 @@ export default function CreateOrderModal({
             </div>
 
             <div>
-              <label className="block font-bold text-[#3A2025] mb-1">Total Order Price (₹)</label>
-              <input
+              <label htmlFor="new-order-total-order-price" className="block font-bold text-[#3A2025] mb-1">Total Order Price (₹)</label>
+              <input id="new-order-total-order-price"
                 type="number"
                 inputMode="numeric"
                 min={0}
@@ -180,8 +181,8 @@ export default function CreateOrderModal({
             </div>
 
             <div>
-              <label className="block font-bold text-[#0F7A6C] mb-1">Advance Received (₹)</label>
-              <input
+              <label htmlFor="new-order-advance-received" className="block font-bold text-[#0F7A6C] mb-1">Advance Received (₹)</label>
+              <input id="new-order-advance-received"
                 type="number"
                 inputMode="numeric"
                 min={0}
@@ -194,8 +195,8 @@ export default function CreateOrderModal({
           </div>
 
           <div>
-            <label className="block font-bold text-[#3A2025] mb-1">Measurements & Specifications</label>
-            <textarea
+            <label htmlFor="new-order-measurements-specifications" className="block font-bold text-[#3A2025] mb-1">Measurements & Specifications</label>
+            <textarea id="new-order-measurements-specifications"
               rows={2}
               value={newOrderData.measurements}
               onChange={(e) => setNewOrderData({ ...newOrderData, measurements: e.target.value })}

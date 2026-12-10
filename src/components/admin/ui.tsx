@@ -1,6 +1,23 @@
 "use client";
 
 import { AnimatedValue } from "./premium";
+import { statusOptions } from "./types";
+
+/** Order status pill: icon + text, so colour is never the only signal. */
+export function StatusBadge({ status, size = "sm" }: { status: string; size?: "sm" | "md" }) {
+  const option = statusOptions.find((s) => s.key === status) || statusOptions[0];
+  const Icon = option.icon;
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border font-bold ${option.color} ${
+        size === "md" ? "px-3 py-1 text-xs" : "px-2.5 py-0.5 text-[11px]"
+      }`}
+    >
+      <Icon aria-hidden="true" className={size === "md" ? "w-3.5 h-3.5" : "w-3 h-3"} />
+      {option.label}
+    </span>
+  );
+}
 
 export function NavItem({
   icon,
@@ -45,7 +62,7 @@ export function NavItem({
         <span>{label}</span>
       </span>
       {badge && (
-        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold text-white ${badgeColor}`}>
+        <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold text-white ${badgeColor}`}>
           {badge}
         </span>
       )}
@@ -94,21 +111,28 @@ export function FilterPill({
   label,
   active,
   onClick,
+  icon,
 }: {
   label: string;
   active: boolean;
   onClick: () => void;
+  icon?: React.ReactNode;
 }) {
   return (
     <button
       onClick={onClick}
       aria-pressed={active}
-      className={`shrink-0 min-h-9 px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-300 active:scale-95 ${
+      className={`shrink-0 inline-flex items-center gap-1.5 min-h-11 sm:min-h-9 px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-300 active:scale-95 ${
         active
           ? "bg-gradient-to-b from-[#7A2E40] to-[#521B27] text-white shadow-[0_6px_14px_-6px_rgba(107,38,56,0.7)] ring-1 ring-[#D8C19A]/50"
           : "bg-white/80 text-[#3A2025] hover:bg-white ring-1 ring-[#D8C19A]/70"
       }`}
     >
+      {icon && (
+        <span aria-hidden="true" className={`[&>svg]:w-3.5 [&>svg]:h-3.5 ${active ? "text-[#E9D3AC]" : "text-[#8A5A1F]"}`}>
+          {icon}
+        </span>
+      )}
       {label}
     </button>
   );

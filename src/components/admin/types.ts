@@ -1,3 +1,5 @@
+import { PackageCheck, PhoneCall, Scissors, Shirt, Sparkle, Wallet, type LucideIcon } from "lucide-react";
+
 export interface EnquiryRecord {
   id: number;
   name: string;
@@ -43,6 +45,8 @@ export interface StatusOption {
   key: string;
   label: string;
   color: string;
+  /** Lucide icon shown with the label (colour is never the only signal). */
+  icon: LucideIcon;
 }
 
 export type AdminTab = "dashboard" | "orders" | "customers" | "gallery" | "revenue";
@@ -66,12 +70,12 @@ export interface AdminMetrics {
 
 // Must match ORDER_STATUSES in src/app/api/enquiry/route.ts.
 export const statusOptions: StatusOption[] = [
-  { key: "new", label: "🆕 New Lead", color: "bg-amber-50 text-amber-800 border-amber-200" },
-  { key: "contacted", label: "📞 Contacted / Quoted", color: "bg-blue-50 text-blue-800 border-blue-200" },
-  { key: "advance_paid", label: "📐 Advance Paid", color: "bg-purple-50 text-purple-800 border-purple-200" },
-  { key: "in_progress", label: "🧵 In Wooden Frame", color: "bg-indigo-50 text-indigo-800 border-indigo-200" },
-  { key: "fitting_fixed", label: "👗 Trial Fixed", color: "bg-pink-50 text-pink-800 border-pink-200" },
-  { key: "completed", label: "✅ Delivered", color: "bg-emerald-50 text-emerald-800 border-emerald-200" },
+  { key: "new", label: "New Lead", color: "bg-amber-50 text-amber-800 border-amber-200", icon: Sparkle },
+  { key: "contacted", label: "Contacted / Quoted", color: "bg-blue-50 text-blue-800 border-blue-200", icon: PhoneCall },
+  { key: "advance_paid", label: "Advance Paid", color: "bg-purple-50 text-purple-800 border-purple-200", icon: Wallet },
+  { key: "in_progress", label: "In Wooden Frame", color: "bg-indigo-50 text-indigo-800 border-indigo-200", icon: Scissors },
+  { key: "fitting_fixed", label: "Trial Fixed", color: "bg-pink-50 text-pink-800 border-pink-200", icon: Shirt },
+  { key: "completed", label: "Delivered", color: "bg-emerald-50 text-emerald-800 border-emerald-200", icon: PackageCheck },
 ];
 
 export { galleryCategories as GALLERY_CATEGORIES } from "@/lib/site";

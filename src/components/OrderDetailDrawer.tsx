@@ -17,6 +17,7 @@ import {
   Save
 } from "lucide-react";
 import type { EnquiryRecord } from "@/components/admin/types";
+import { StatusBadge } from "@/components/admin/ui";
 import { parseMeasurements, formatMeasurementsToText, type BlouseMeasurements } from "@/lib/measurements";
 
 interface OrderDetailDrawerProps {
@@ -75,7 +76,6 @@ export default function OrderDetailDrawer({
     }
   };
 
-  const currentStatusObj = statusOptions.find((s) => s.key === (formData.status || order.status)) || statusOptions[0];
 
   return (
     <div className="lux-drawer-in fixed inset-y-0 right-0 left-0 md:left-72 z-40 bg-[#FDFBF7] flex flex-col overflow-hidden shadow-[-24px_0_60px_-30px_rgba(58,32,37,0.45)] border-l border-[#D8C19A]/50">
@@ -95,7 +95,7 @@ export default function OrderDetailDrawer({
                 {/* Single Back Arrow Button (clean & intuitive across mobile & desktop) */}
                 <button
                   onClick={onClose}
-                  className="w-10 h-10 rounded-xl bg-white hover:bg-[#F1E7DC] text-[#3A2025] ring-1 ring-[#D8C19A]/70 flex items-center justify-center transition-all shadow-xs hover:scale-105 active:scale-95 cursor-pointer shrink-0"
+                  className="w-11 h-11 rounded-xl bg-white hover:bg-[#F1E7DC] text-[#3A2025] ring-1 ring-[#D8C19A]/70 flex items-center justify-center transition-all shadow-xs hover:scale-105 active:scale-95 cursor-pointer shrink-0"
                   aria-label="Back to Orders Hub"
                   title="Back to Orders Hub"
                 >
@@ -122,7 +122,7 @@ export default function OrderDetailDrawer({
                 <button
                   onClick={() => setIsEditing(!isEditing)}
                   aria-label={isEditing ? "Exit edit" : "Edit order details"}
-                  className={`w-10 h-10 rounded-xl text-xs font-bold transition-all border flex items-center justify-center cursor-pointer shadow-xs active:scale-95 ${
+                  className={`w-11 h-11 rounded-xl text-xs font-bold transition-all border flex items-center justify-center cursor-pointer shadow-xs active:scale-95 ${
                     isEditing
                       ? "bg-[#6B2638] text-white border-[#D8C19A]"
                       : "bg-white text-[#3A2025] border-[#D8C19A]/60"
@@ -139,7 +139,7 @@ export default function OrderDetailDrawer({
               {/* 1. Print Bill */}
               <button
                 onClick={() => onPrint({ ...order, ...formData } as EnquiryRecord)}
-                className="btn-atelier-gold min-h-10 flex-1 sm:flex-none justify-center text-xs"
+                className="btn-atelier-gold min-h-11 flex-1 sm:flex-none justify-center text-xs"
                 title="Print Official Boutique Bill & Measurements Slip"
               >
                 <Printer className="w-4 h-4 text-[#B08A57]" />
@@ -151,7 +151,7 @@ export default function OrderDetailDrawer({
                 href={generateWhatsAppUrl(order, formData.status || order.status)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-atelier-whatsapp min-h-10 flex-1 sm:flex-none justify-center text-xs"
+                className="btn-atelier-whatsapp min-h-11 flex-1 sm:flex-none justify-center text-xs"
                 title="Send WhatsApp Status Update to Bride"
               >
                 <MessageCircle className="w-4 h-4" />
@@ -184,14 +184,14 @@ export default function OrderDetailDrawer({
           {/* Status & Muhurtham Banner */}
           <div className="lux-card grid grid-cols-2 gap-3 p-4">
             <div>
-              <span className="text-[10px] text-[#7E5C30] uppercase font-bold tracking-wider block">
+              <label htmlFor="ord-production-stage" className="text-[11px] text-[#7E5C30] uppercase font-bold tracking-wider block">
                 Production Stage
-              </span>
+              </label>
               {isEditing ? (
-                <select
+                <select id="ord-production-stage"
                   value={formData.status}
                   onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-                  className="mt-1 w-full bg-white border border-[#D8C19A] rounded-xl px-2.5 py-1.5 text-xs font-medium focus:ring-1 focus:ring-[#B08A57]"
+                  className="lux-input mt-1 min-h-11 px-3 text-sm font-medium"
                 >
                   {statusOptions.map((st) => (
                     <option key={st.key} value={st.key}>
@@ -200,22 +200,22 @@ export default function OrderDetailDrawer({
                   ))}
                 </select>
               ) : (
-                <span className={`inline-block mt-1 px-3 py-1 rounded-full text-xs font-bold border ${currentStatusObj.color}`}>
-                  {currentStatusObj.label}
+                <span className="inline-block mt-1">
+                  <StatusBadge status={formData.status || order.status} size="md" />
                 </span>
               )}
             </div>
 
             <div>
-              <span className="text-[10px] text-red-700 uppercase font-bold tracking-wider block">
+              <label htmlFor="ord-target-handover-date" className="text-[11px] text-red-700 uppercase font-bold tracking-wider block">
                 Target Handover Date
-              </span>
+              </label>
               {isEditing ? (
-                <input
+                <input id="ord-target-handover-date"
                   type="date"
                   value={formData.deliveryDate || ""}
                   onChange={(e) => setFormData({ ...formData, deliveryDate: e.target.value })}
-                  className="mt-1 w-full bg-white border border-[#D8C19A] rounded-xl px-2.5 py-1 text-xs font-mono"
+                  className="lux-input mt-1 min-h-11 px-3 text-sm font-mono"
                 />
               ) : (
                 <span className="text-xs font-bold text-red-700 font-mono mt-1 block">
@@ -238,13 +238,13 @@ export default function OrderDetailDrawer({
 
             <div className="grid grid-cols-3 gap-2 text-center">
               <div className="p-2.5 rounded-xl bg-white/5 border border-white/10">
-                <span className="text-[10px] text-[#D8C19A] block">Total Amount</span>
+                <label htmlFor="ord-total-amount" className="text-[11px] text-[#D8C19A] block">Total Amount</label>
                 {isEditing ? (
-                  <input
+                  <input id="ord-total-amount"
                     type="number"
                     value={formData.orderAmount}
                     onChange={(e) => setFormData({ ...formData, orderAmount: Number(e.target.value) })}
-                    className="w-full text-center bg-white text-[#3A2025] font-bold text-xs rounded-lg py-1 mt-1 font-mono"
+                    className="w-full text-center bg-white text-[#3A2025] font-bold text-sm rounded-lg min-h-11 mt-1 font-mono focus:outline-none focus:ring-2 focus:ring-[#D8C19A]"
                   />
                 ) : (
                   <span className="font-serif-display text-base sm:text-lg font-bold text-white">
@@ -254,13 +254,13 @@ export default function OrderDetailDrawer({
               </div>
 
               <div className="p-2.5 rounded-xl bg-white/5 border border-white/10">
-                <span className="text-[10px] text-[#D8C19A] block">Advance Received</span>
+                <label htmlFor="ord-advance-received" className="text-[11px] text-[#D8C19A] block">Advance Received</label>
                 {isEditing ? (
-                  <input
+                  <input id="ord-advance-received"
                     type="number"
                     value={formData.advanceAmount}
                     onChange={(e) => setFormData({ ...formData, advanceAmount: Number(e.target.value) })}
-                    className="w-full text-center bg-white text-[#3A2025] font-bold text-xs rounded-lg py-1 mt-1 font-mono"
+                    className="w-full text-center bg-white text-[#3A2025] font-bold text-sm rounded-lg min-h-11 mt-1 font-mono focus:outline-none focus:ring-2 focus:ring-[#D8C19A]"
                   />
                 ) : (
                   <span className="font-serif-display text-base sm:text-lg font-bold text-emerald-400">
@@ -270,7 +270,7 @@ export default function OrderDetailDrawer({
               </div>
 
               <div className="p-2.5 rounded-xl bg-[#6B2638] border border-white/20">
-                <span className="text-[10px] text-[#D8C19A] block">Balance Due</span>
+                <span className="text-[11px] text-[#D8C19A] block">Balance Due</span>
                 <span className="font-serif-display text-base sm:text-lg font-bold text-[#D8C19A]">
                   ₹{balance.toLocaleString("en-IN")}
                 </span>
@@ -286,13 +286,13 @@ export default function OrderDetailDrawer({
 
             <div className="grid sm:grid-cols-2 gap-4 text-xs">
               <div>
-                <label className="text-[11px] font-semibold text-[#7E5C30] block">Customer Name</label>
+                <label htmlFor="ord-customer-name" className="text-[11px] font-semibold text-[#7E5C30] block">Customer Name</label>
                 {isEditing ? (
-                  <input
+                  <input id="ord-customer-name"
                     type="text"
                     value={formData.name || ""}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    className="w-full mt-1 p-2 border border-[#D8C19A] rounded-xl text-xs font-medium"
+                    className="lux-input mt-1 min-h-11 px-3 py-2 text-sm font-medium"
                   />
                 ) : (
                   <span className="font-bold text-[#3A2025] block mt-0.5">{formData.name}</span>
@@ -300,13 +300,13 @@ export default function OrderDetailDrawer({
               </div>
 
               <div>
-                <label className="text-[11px] font-semibold text-[#7E5C30] block">Mobile Number</label>
+                <label htmlFor="ord-mobile-number" className="text-[11px] font-semibold text-[#7E5C30] block">Mobile Number</label>
                 {isEditing ? (
-                  <input
+                  <input id="ord-mobile-number"
                     type="text"
                     value={formData.mobile || ""}
                     onChange={(e) => setFormData({ ...formData, mobile: e.target.value })}
-                    className="w-full mt-1 p-2 border border-[#D8C19A] rounded-xl text-xs font-mono"
+                    className="lux-input mt-1 min-h-11 px-3 py-2 text-sm font-mono"
                   />
                 ) : (
                   <a
@@ -320,13 +320,13 @@ export default function OrderDetailDrawer({
               </div>
 
               <div>
-                <label className="text-[11px] font-semibold text-[#7E5C30] block">City / Location</label>
+                <label htmlFor="ord-city-location" className="text-[11px] font-semibold text-[#7E5C30] block">City / Location</label>
                 {isEditing ? (
-                  <input
+                  <input id="ord-city-location"
                     type="text"
                     value={formData.city || ""}
                     onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                    className="w-full mt-1 p-2 border border-[#D8C19A] rounded-xl text-xs"
+                    className="lux-input mt-1 min-h-11 px-3 py-2 text-sm"
                   />
                 ) : (
                   <span className="font-medium text-[#3A2025] flex items-center gap-1 mt-0.5">
@@ -337,13 +337,13 @@ export default function OrderDetailDrawer({
               </div>
 
               <div>
-                <label className="text-[11px] font-semibold text-[#7E5C30] block">Muhurtham / Wedding Date</label>
+                <label htmlFor="ord-muhurtham-wedding-date" className="text-[11px] font-semibold text-[#7E5C30] block">Muhurtham / Wedding Date</label>
                 {isEditing ? (
-                  <input
+                  <input id="ord-muhurtham-wedding-date"
                     type="date"
                     value={formData.functionDate || ""}
                     onChange={(e) => setFormData({ ...formData, functionDate: e.target.value })}
-                    className="w-full mt-1 p-2 border border-[#D8C19A] rounded-xl text-xs font-mono"
+                    className="lux-input mt-1 min-h-11 px-3 py-2 text-sm font-mono"
                   />
                 ) : (
                   <span className="font-bold text-[#6B2638] flex items-center gap-1 mt-0.5 font-mono">
@@ -363,12 +363,12 @@ export default function OrderDetailDrawer({
 
             <div className="text-xs space-y-3">
               <div>
-                <label className="text-[11px] font-semibold text-[#7E5C30] block">Work Type</label>
+                <label htmlFor="ord-work-type" className="text-[11px] font-semibold text-[#7E5C30] block">Work Type</label>
                 {isEditing ? (
-                  <select
+                  <select id="ord-work-type"
                     value={formData.workType}
                     onChange={(e) => setFormData({ ...formData, workType: e.target.value })}
-                    className="w-full mt-1 p-2 border border-[#D8C19A] rounded-xl text-xs font-semibold"
+                    className="lux-input mt-1 min-h-11 px-3 py-2 text-sm font-semibold"
                   >
                     <option value="Bridal Aari Blouse">Bridal Aari Blouse</option>
                     <option value="Party Wear Blouse">Party Wear Blouse</option>
@@ -385,13 +385,13 @@ export default function OrderDetailDrawer({
               </div>
 
               <div>
-                <label className="text-[11px] font-semibold text-[#7E5C30] block">Customer Special Instructions</label>
+                <label htmlFor="ord-customer-special-instructions" className="text-[11px] font-semibold text-[#7E5C30] block">Customer Special Instructions</label>
                 {isEditing ? (
-                  <textarea
+                  <textarea id="ord-customer-special-instructions"
                     rows={2}
                     value={formData.message || ""}
                     onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                    className="w-full mt-1 p-2 border border-[#D8C19A] rounded-xl text-xs"
+                    className="lux-input mt-1 min-h-11 px-3 py-2 text-sm"
                   />
                 ) : (
                   <p className="mt-1 p-2.5 rounded-xl bg-[#F8F3EC]/50 border border-[#D8C19A]/30 text-xs text-[#3A2025]/85 italic">
@@ -401,14 +401,14 @@ export default function OrderDetailDrawer({
               </div>
 
               <div>
-                <label className="text-[11px] font-semibold text-[#7E5C30] block">Artisan & Internal Notes</label>
+                <label htmlFor="ord-artisan-internal-notes" className="text-[11px] font-semibold text-[#7E5C30] block">Artisan & Internal Notes</label>
                 {isEditing ? (
-                  <textarea
+                  <textarea id="ord-artisan-internal-notes"
                     rows={2}
                     value={formData.adminNotes || ""}
                     onChange={(e) => setFormData({ ...formData, adminNotes: e.target.value })}
                     placeholder="Thread codes, assigned worker, etc."
-                    className="w-full mt-1 p-2 border border-[#D8C19A] rounded-xl text-xs font-mono"
+                    className="lux-input mt-1 min-h-11 px-3 py-2 text-sm font-mono"
                   />
                 ) : (
                   <p className="mt-1 p-2.5 rounded-xl bg-[#F8F3EC]/50 border border-[#D8C19A]/30 text-xs font-mono text-[#3A2025]">
@@ -423,112 +423,112 @@ export default function OrderDetailDrawer({
           <div className="lux-card p-4 space-y-3">
             <h4 className="text-xs font-bold uppercase tracking-wider text-[#7E5C30] flex items-center justify-between pb-2 border-b border-[#D8C19A]/20">
               <span className="flex items-center gap-1.5"><Scissors className="w-3.5 h-3.5 text-[#B08A57]" /> Tailoring Blouse Measurements</span>
-              <span className="text-[10px] text-[#7E5C30]/70 font-mono">Unit: Inches (”)</span>
+              <span className="text-[11px] text-[#7E5C30]/70 font-mono">Unit: Inches (”)</span>
             </h4>
 
             {isEditing ? (
               <div className="space-y-3">
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                   <div>
-                    <label className="text-[10px] font-bold text-[#7E5C30] block mb-0.5">Bust / Chest</label>
-                    <input
+                    <label htmlFor="ord-bust-chest" className="text-[11px] font-bold text-[#7E5C30] block mb-0.5">Bust / Chest</label>
+                    <input id="ord-bust-chest"
                       type="text"
                       value={structuredMeas.bust || ""}
                       onChange={(e) => setStructuredMeas({ ...structuredMeas, bust: e.target.value })}
                       placeholder="e.g. 36"
-                      className="w-full px-2.5 py-1.5 rounded-lg border border-[#D8C19A] text-xs font-mono"
+                      className="lux-input min-h-11 px-3 text-sm font-mono"
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] font-bold text-[#7E5C30] block mb-0.5">Waist</label>
-                    <input
+                    <label htmlFor="ord-waist" className="text-[11px] font-bold text-[#7E5C30] block mb-0.5">Waist</label>
+                    <input id="ord-waist"
                       type="text"
                       value={structuredMeas.waist || ""}
                       onChange={(e) => setStructuredMeas({ ...structuredMeas, waist: e.target.value })}
                       placeholder="e.g. 30"
-                      className="w-full px-2.5 py-1.5 rounded-lg border border-[#D8C19A] text-xs font-mono"
+                      className="lux-input min-h-11 px-3 text-sm font-mono"
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] font-bold text-[#7E5C30] block mb-0.5">Blouse Length</label>
-                    <input
+                    <label htmlFor="ord-blouse-length" className="text-[11px] font-bold text-[#7E5C30] block mb-0.5">Blouse Length</label>
+                    <input id="ord-blouse-length"
                       type="text"
                       value={structuredMeas.blouseLength || ""}
                       onChange={(e) => setStructuredMeas({ ...structuredMeas, blouseLength: e.target.value })}
                       placeholder="e.g. 14.5"
-                      className="w-full px-2.5 py-1.5 rounded-lg border border-[#D8C19A] text-xs font-mono"
+                      className="lux-input min-h-11 px-3 text-sm font-mono"
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] font-bold text-[#7E5C30] block mb-0.5">Front Neck Deep</label>
-                    <input
+                    <label htmlFor="ord-front-neck-deep" className="text-[11px] font-bold text-[#7E5C30] block mb-0.5">Front Neck Deep</label>
+                    <input id="ord-front-neck-deep"
                       type="text"
                       value={structuredMeas.frontNeck || ""}
                       onChange={(e) => setStructuredMeas({ ...structuredMeas, frontNeck: e.target.value })}
                       placeholder="e.g. 6.5"
-                      className="w-full px-2.5 py-1.5 rounded-lg border border-[#D8C19A] text-xs font-mono"
+                      className="lux-input min-h-11 px-3 text-sm font-mono"
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] font-bold text-[#7E5C30] block mb-0.5">Back Neck Deep</label>
-                    <input
+                    <label htmlFor="ord-back-neck-deep" className="text-[11px] font-bold text-[#7E5C30] block mb-0.5">Back Neck Deep</label>
+                    <input id="ord-back-neck-deep"
                       type="text"
                       value={structuredMeas.backNeck || ""}
                       onChange={(e) => setStructuredMeas({ ...structuredMeas, backNeck: e.target.value })}
                       placeholder="e.g. 8.5"
-                      className="w-full px-2.5 py-1.5 rounded-lg border border-[#D8C19A] text-xs font-mono"
+                      className="lux-input min-h-11 px-3 text-sm font-mono"
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] font-bold text-[#7E5C30] block mb-0.5">Sleeve Length</label>
-                    <input
+                    <label htmlFor="ord-sleeve-length" className="text-[11px] font-bold text-[#7E5C30] block mb-0.5">Sleeve Length</label>
+                    <input id="ord-sleeve-length"
                       type="text"
                       value={structuredMeas.sleeveLength || ""}
                       onChange={(e) => setStructuredMeas({ ...structuredMeas, sleeveLength: e.target.value })}
                       placeholder="e.g. 10.5"
-                      className="w-full px-2.5 py-1.5 rounded-lg border border-[#D8C19A] text-xs font-mono"
+                      className="lux-input min-h-11 px-3 text-sm font-mono"
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] font-bold text-[#7E5C30] block mb-0.5">Sleeve Round</label>
-                    <input
+                    <label htmlFor="ord-sleeve-round" className="text-[11px] font-bold text-[#7E5C30] block mb-0.5">Sleeve Round</label>
+                    <input id="ord-sleeve-round"
                       type="text"
                       value={structuredMeas.sleeveRound || ""}
                       onChange={(e) => setStructuredMeas({ ...structuredMeas, sleeveRound: e.target.value })}
                       placeholder="e.g. 11"
-                      className="w-full px-2.5 py-1.5 rounded-lg border border-[#D8C19A] text-xs font-mono"
+                      className="lux-input min-h-11 px-3 text-sm font-mono"
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] font-bold text-[#7E5C30] block mb-0.5">Shoulder</label>
-                    <input
+                    <label htmlFor="ord-shoulder" className="text-[11px] font-bold text-[#7E5C30] block mb-0.5">Shoulder</label>
+                    <input id="ord-shoulder"
                       type="text"
                       value={structuredMeas.shoulder || ""}
                       onChange={(e) => setStructuredMeas({ ...structuredMeas, shoulder: e.target.value })}
                       placeholder="e.g. 14"
-                      className="w-full px-2.5 py-1.5 rounded-lg border border-[#D8C19A] text-xs font-mono"
+                      className="lux-input min-h-11 px-3 text-sm font-mono"
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] font-bold text-[#7E5C30] block mb-0.5">Arm Hole</label>
-                    <input
+                    <label htmlFor="ord-arm-hole" className="text-[11px] font-bold text-[#7E5C30] block mb-0.5">Arm Hole</label>
+                    <input id="ord-arm-hole"
                       type="text"
                       value={structuredMeas.armHole || ""}
                       onChange={(e) => setStructuredMeas({ ...structuredMeas, armHole: e.target.value })}
                       placeholder="e.g. 15.5"
-                      className="w-full px-2.5 py-1.5 rounded-lg border border-[#D8C19A] text-xs font-mono"
+                      className="lux-input min-h-11 px-3 text-sm font-mono"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="text-[10px] font-bold text-[#7E5C30] block mb-0.5">Custom Fitting Notes</label>
-                  <input
+                  <label htmlFor="ord-custom-fitting-notes" className="text-[11px] font-bold text-[#7E5C30] block mb-0.5">Custom Fitting Notes</label>
+                  <input id="ord-custom-fitting-notes"
                     type="text"
                     value={measureNotes}
                     onChange={(e) => setMeasureNotes(e.target.value)}
                     placeholder="Princess cut, cup padding, potli buttons, dori..."
-                    className="w-full px-2.5 py-1.5 rounded-lg border border-[#D8C19A] text-xs"
+                    className="lux-input min-h-11 px-3 text-sm"
                   />
                 </div>
               </div>
@@ -536,39 +536,39 @@ export default function OrderDetailDrawer({
               <div className="space-y-2">
                 <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 text-center text-xs">
                   <div className="p-2 rounded-xl bg-[#F8F3EC]/50 border border-[#D8C19A]/40">
-                    <span className="text-[9px] text-[#7E5C30] block font-bold">Bust</span>
+                    <span className="text-[11px] text-[#7E5C30] block font-bold">Bust</span>
                     <span className="text-xs font-bold text-[#3A2025] font-mono">{structuredMeas.bust ? `${structuredMeas.bust}”` : "—"}</span>
                   </div>
                   <div className="p-2 rounded-xl bg-[#F8F3EC]/50 border border-[#D8C19A]/40">
-                    <span className="text-[9px] text-[#7E5C30] block font-bold">Waist</span>
+                    <span className="text-[11px] text-[#7E5C30] block font-bold">Waist</span>
                     <span className="text-xs font-bold text-[#3A2025] font-mono">{structuredMeas.waist ? `${structuredMeas.waist}”` : "—"}</span>
                   </div>
                   <div className="p-2 rounded-xl bg-[#F8F3EC]/50 border border-[#D8C19A]/40">
-                    <span className="text-[9px] text-[#7E5C30] block font-bold">Length</span>
+                    <span className="text-[11px] text-[#7E5C30] block font-bold">Length</span>
                     <span className="text-xs font-bold text-[#3A2025] font-mono">{structuredMeas.blouseLength ? `${structuredMeas.blouseLength}”` : "—"}</span>
                   </div>
                   <div className="p-2 rounded-xl bg-[#F8F3EC]/50 border border-[#D8C19A]/40">
-                    <span className="text-[9px] text-[#7E5C30] block font-bold">Front Neck</span>
+                    <span className="text-[11px] text-[#7E5C30] block font-bold">Front Neck</span>
                     <span className="text-xs font-bold text-[#3A2025] font-mono">{structuredMeas.frontNeck ? `${structuredMeas.frontNeck}”` : "—"}</span>
                   </div>
                   <div className="p-2 rounded-xl bg-[#F8F3EC]/50 border border-[#D8C19A]/40">
-                    <span className="text-[9px] text-[#7E5C30] block font-bold">Back Neck</span>
+                    <span className="text-[11px] text-[#7E5C30] block font-bold">Back Neck</span>
                     <span className="text-xs font-bold text-[#3A2025] font-mono">{structuredMeas.backNeck ? `${structuredMeas.backNeck}”` : "—"}</span>
                   </div>
                   <div className="p-2 rounded-xl bg-[#F8F3EC]/50 border border-[#D8C19A]/40">
-                    <span className="text-[9px] text-[#7E5C30] block font-bold">Sleeve Len</span>
+                    <span className="text-[11px] text-[#7E5C30] block font-bold">Sleeve Len</span>
                     <span className="text-xs font-bold text-[#3A2025] font-mono">{structuredMeas.sleeveLength ? `${structuredMeas.sleeveLength}”` : "—"}</span>
                   </div>
                   <div className="p-2 rounded-xl bg-[#F8F3EC]/50 border border-[#D8C19A]/40">
-                    <span className="text-[9px] text-[#7E5C30] block font-bold">Sleeve Rnd</span>
+                    <span className="text-[11px] text-[#7E5C30] block font-bold">Sleeve Rnd</span>
                     <span className="text-xs font-bold text-[#3A2025] font-mono">{structuredMeas.sleeveRound ? `${structuredMeas.sleeveRound}”` : "—"}</span>
                   </div>
                   <div className="p-2 rounded-xl bg-[#F8F3EC]/50 border border-[#D8C19A]/40">
-                    <span className="text-[9px] text-[#7E5C30] block font-bold">Shoulder</span>
+                    <span className="text-[11px] text-[#7E5C30] block font-bold">Shoulder</span>
                     <span className="text-xs font-bold text-[#3A2025] font-mono">{structuredMeas.shoulder ? `${structuredMeas.shoulder}”` : "—"}</span>
                   </div>
                   <div className="p-2 rounded-xl bg-[#F8F3EC]/50 border border-[#D8C19A]/40">
-                    <span className="text-[9px] text-[#7E5C30] block font-bold">Arm Hole</span>
+                    <span className="text-[11px] text-[#7E5C30] block font-bold">Arm Hole</span>
                     <span className="text-xs font-bold text-[#3A2025] font-mono">{structuredMeas.armHole ? `${structuredMeas.armHole}”` : "—"}</span>
                   </div>
                 </div>
