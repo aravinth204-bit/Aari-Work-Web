@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import { useFocusTrap } from "@/lib/use-focus-trap";
 import Image from "next/image";
 import { Printer, X, Download, Scissors, CheckSquare } from "lucide-react";
 import { site } from "@/lib/site";
@@ -20,9 +21,18 @@ export default function OrderJobCardModal({ order, onClose }: OrderJobCardModalP
 
   const balance = Math.max(0, (order.orderAmount || 0) - (order.advanceAmount || 0));
 
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(dialogRef, true);
+
   return (
     <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 overflow-y-auto print:p-0 print:bg-white print:static">
-      <div className="bg-[#FFFFFF] rounded-3xl w-full max-w-2xl max-h-[95vh] overflow-y-auto p-4 sm:p-8 shadow-2xl ring-1 ring-[#D8C19A] border border-[#D8C19A]/40 flex flex-col justify-between print:ring-0 print:shadow-none print:border-none print:p-0 print:max-h-none print:w-full">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Job card for ${order.name}`}
+        className="bg-[#FFFFFF] rounded-3xl w-full max-w-2xl max-h-[95vh] overflow-y-auto p-4 sm:p-8 shadow-2xl ring-1 ring-[#D8C19A] border border-[#D8C19A]/40 flex flex-col justify-between print:ring-0 print:shadow-none print:border-none print:p-0 print:max-h-none print:w-full"
+      >
         {/* Top Action Bar (Hidden during actual print) */}
         <div className="flex items-center justify-between pb-4 mb-4 border-b border-[#D8C19A]/30 print:hidden">
           <div className="flex items-center gap-2">

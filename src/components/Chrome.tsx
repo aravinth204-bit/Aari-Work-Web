@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { site, faqs } from "@/lib/site";
 import { useI18n } from "@/lib/i18n";
 import { lockScroll, unlockScroll } from "@/lib/scroll-lock";
+import { useFocusTrap } from "@/lib/use-focus-trap";
+import { useBackToClose } from "@/lib/use-back-to-close";
 
 const SECTION_IDS = ["gallery", "about", "services", "process", "enquiry", "faq", "contact"];
 
@@ -46,20 +48,22 @@ export function Header() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // While the mobile menu is open: stop the page scrolling behind it, close on Escape.
+  // While the mobile menu is open: stop the page scrolling behind it, keep
+  // keyboard focus in the header (menu + close button), close on Escape or
+  // the phone's Back button, and return focus to the menu button after.
+  const headerRef = useRef<HTMLElement>(null);
+  const closeMenu = useCallback(() => setOpen(false), []);
+  useFocusTrap(headerRef, open, closeMenu);
+  useBackToClose(open, closeMenu);
   useEffect(() => {
     if (!open) return;
     lockScroll();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    window.addEventListener("keydown", onKey);
-    return () => {
-      unlockScroll();
-      window.removeEventListener("keydown", onKey);
-    };
+    return unlockScroll;
   }, [open]);
 
   return (
     <header
+      ref={headerRef}
       className={`fixed top-0 inset-x-0 transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:!transition-none ${
         open
           ? // Above the mobile bottom bar; no backdrop-filter, which would trap the fixed menu inside the header box.
@@ -148,6 +152,9 @@ export function Header() {
       {open && (
         <div
           id="mobile-menu"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Site menu"
           className="fixed inset-0 z-50 flex h-[100dvh] w-full flex-col items-center justify-center bg-[#F8F3EC] px-6 pb-16 pt-20 overflow-y-auto md:hidden"
         >
           {/* Subtle Embroidery Background Accent */}
@@ -169,6 +176,7 @@ export function Header() {
                 <a
                   key={h}
                   href={h}
+                  data-autofocus={h === links[0][1] ? "" : undefined}
                   onClick={() => {
                     setActiveSection(h);
                     setOpen(false);

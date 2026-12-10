@@ -25,7 +25,8 @@ export function useFocusTrap(
 
     const getFocusable = () =>
       Array.from(node.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
-        (el) => el.getAttribute("aria-hidden") !== "true",
+        // Skip hidden ones (e.g. the desktop nav on a phone): they cannot take focus.
+        (el) => el.getAttribute("aria-hidden") !== "true" && el.getClientRects().length > 0,
       );
 
     const first = getFocusable()[0];

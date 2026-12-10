@@ -1,6 +1,8 @@
 "use client";
 
+import { useRef, useSyncExternalStore } from "react";
 import Image from "next/image";
+import { useFocusTrap } from "@/lib/use-focus-trap";
 import Link from "next/link";
 import {
   LayoutDashboard,
@@ -36,6 +38,13 @@ export default function AdminSidebar({
   onClose: () => void;
   onLogout: () => void;
 }) {
+  // On phones the sidebar is an off-canvas drawer: while closed it must not be
+  // reachable by Tab / screen readers; while open it behaves as a modal.
+  const isDesktop = useSyncExternalStore(subscribeDesktop, readDesktop, () => false);
+  const drawerMode = !isDesktop;
+  const asideRef = useRef<HTMLElement>(null);
+  useFocusTrap(asideRef, drawerMode && isOpen);
+
   const go = (tab: AdminTab) => {
     onSelectTab(tab);
     onClose();
@@ -44,6 +53,11 @@ export default function AdminSidebar({
   return (
     <>
       <aside
+        ref={asideRef}
+        inert={drawerMode && !isOpen}
+        role={drawerMode && isOpen ? "dialog" : undefined}
+        aria-modal={drawerMode && isOpen ? true : undefined}
+        aria-label="Admin menu"
         className={`fixed inset-y-0 left-0 z-50 w-[min(18rem,85vw)] md:w-72 overflow-hidden text-white flex flex-col justify-between transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] md:translate-x-0 ${
           // Shadow only while open: a hidden drawer's shadow bled onto the phone screen edge
           isOpen ? "translate-x-0 shadow-[24px_0_60px_-20px_rgba(0,0,0,0.55)]" : "-translate-x-full md:translate-x-0"
@@ -165,4 +179,14 @@ export default function AdminSidebar({
       )}
     </>
   );
+}
+
+const DESKTOP_QUERY = "(min-width: 768px)";
+function subscribeDesktop(onChange: () => void) {
+  const mq = window.matchMedia(DESKTOP_QUERY);
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+}
+function readDesktop() {
+  return window.matchMedia(DESKTOP_QUERY).matches;
 }
