@@ -267,29 +267,6 @@ html.hero-go .motion-settle-zoom {
   }
 }
 
-/* Right-to-Left Continuous Marquee */
-@keyframes marqueeLeft {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-  100% {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-.animate-marquee-left {
-  display: flex;
-  width: max-content;
-  animation: marqueeLeft 32s linear infinite;
-  will-change: transform;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-marquee-left {
-    animation: none !important;
-  }
-}
-
 /* Lenis Butter-Smooth Scroll Styles (matches Google Antigravity & Awwwards sites) */
 html.lenis, html.lenis body {
   height: auto;

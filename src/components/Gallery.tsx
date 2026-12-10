@@ -109,11 +109,12 @@ export default function Gallery() {
           <button
             key={cat}
             type="button"
+            aria-pressed={activeCategory === cat}
             onClick={() => {
               setActiveCategory(cat);
               setVisibleCount(6);
             }}
-            className={`px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B2638] focus-visible:ring-offset-2 ${
+            className={`min-h-11 px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B2638] focus-visible:ring-offset-2 ${
               activeCategory === cat
                 ? "filter-pill-active text-white border border-[#D8C19A]/60 scale-105"
                 : "bg-[#FFFFFF] text-[#6B2638] border border-[#D8C19A] hover:border-[#B08A57] hover:bg-[#F1E7DC] hover:scale-102"
@@ -147,13 +148,13 @@ export default function Gallery() {
               <div className="absolute inset-0 bg-[#6B2638]/15 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
 
               {/* Top Category Badge */}
-              <span className="absolute top-3 left-3 rounded-full bg-[#3A2025]/85 backdrop-blur-md px-3 py-1 text-[11px] font-medium text-[#D8C19A] ring-1 ring-[#D8C19A]/30 group-hover:ring-[#B08A57]/80 group-hover:bg-[#6B2638]/90 group-hover:text-white transition-all duration-300">
+              <span className="absolute top-3 left-3 rounded-full bg-[#3A2025]/85 backdrop-blur-md px-3 py-1 text-xs font-medium text-[#D8C19A] ring-1 ring-[#D8C19A]/30 group-hover:ring-[#B08A57]/80 group-hover:bg-[#6B2638]/90 group-hover:text-white transition-all duration-300">
                 {g.cat}
               </span>
 
               {/* Price Tag if set from Admin */}
               {g.price && (
-                <span className="absolute top-3 right-3 rounded-full bg-[#0F7A6C]/90 backdrop-blur-md px-3 py-1 text-[11px] font-bold text-white shadow-sm ring-1 ring-white/30">
+                <span className="absolute top-3 right-3 rounded-full bg-[#0F7A6C]/90 backdrop-blur-md px-3 py-1 text-xs font-bold text-white shadow-sm ring-1 ring-white/30">
                   {g.price}
                 </span>
               )}
@@ -168,7 +169,7 @@ export default function Gallery() {
                     {g.desc}
                   </p>
                 )}
-                <span className="mt-2.5 inline-flex items-center gap-1.5 text-[11px] text-[#D8C19A] font-medium group-hover:text-white transition-colors duration-300">
+                <span className="mt-2.5 inline-flex items-center gap-1.5 text-xs text-[#D8C19A] font-medium group-hover:text-white transition-colors duration-300">
                   <span>View craftsmanship & quote</span>
                   <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1">→</span>
                 </span>
@@ -208,7 +209,7 @@ export default function Gallery() {
           {/* Top Bar with Title & Close Action */}
           <div className="flex items-center justify-between text-white z-20">
             <div>
-              <span className="text-[11px] uppercase tracking-widest text-[#D8C19A] font-medium">
+              <span className="text-xs uppercase tracking-widest text-[#D8C19A] font-medium">
                 {activeItem.cat} • {selectedIndex + 1} of {displayedItems.length}
               </span>
               <h2 className="font-serif-display text-lg sm:text-2xl font-semibold mt-0.5">
@@ -224,7 +225,7 @@ export default function Gallery() {
               <button
                 type="button"
                 onClick={closeLightbox}
-                className="grid h-10 w-10 place-items-center rounded-full bg-white/10 hover:bg-white/25 text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D8C19A]"
+                className="grid h-11 w-11 place-items-center rounded-full bg-white/10 hover:bg-white/25 text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D8C19A]"
                 aria-label="Close lightbox"
               >
                 ✕

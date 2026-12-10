@@ -79,7 +79,7 @@ export default function EnquiryForm() {
   }
 
   const input =
-    "w-full rounded-xl border border-[#D8C19A] bg-[#FFFFFF] text-[#3A2025] placeholder:text-[#3A2025]/40 px-4 py-3 text-sm outline-none focus:border-[#6B2638] focus:ring-2 focus:ring-[#B08A57]/25 transition";
+    "w-full rounded-xl border border-[#D8C19A] bg-[#FFFFFF] text-[#3A2025] placeholder:text-[#3A2025]/55 px-4 py-3 text-base outline-none focus:border-[#6B2638] focus:ring-2 focus:ring-[#B08A57]/25 transition";
 
   return (
     <form onSubmit={submit} className="rounded-3xl bg-[#FFFFFF] p-6 md:p-8 ring-1 ring-[#D8C19A] shadow-lg space-y-4">
@@ -142,7 +142,7 @@ export default function EnquiryForm() {
 
       <div className="rounded-xl border border-dashed border-[#D8C19A] bg-[#F8F3EC] p-4 text-center">
         <p className="text-xs font-medium text-[#3A2025]">Have a reference design photo?</p>
-        <p className="mt-1 text-[11px] text-[#3A2025]/70">
+        <p className="mt-1 text-xs text-[#3A2025]/70">
           After you send this form, you will get a WhatsApp button to share your reference
           photo with us.
         </p>

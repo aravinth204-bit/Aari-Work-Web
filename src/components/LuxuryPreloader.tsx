@@ -147,7 +147,7 @@ export default function LuxuryPreloader() {
 
       {/* Center: Rotating Craftsmanship Philosophy Words */}
       <div className="relative z-10 text-center my-auto">
-        <p className="text-[11px] tracking-[0.2em] uppercase text-[#D8C19A]/60 mb-3">
+        <p className="text-xs tracking-[0.2em] uppercase text-[#D8C19A]/60 mb-3">
           Preparing Couture Experience
         </p>
         <div className="h-14 sm:h-20 overflow-hidden flex items-center justify-center">
@@ -163,7 +163,7 @@ export default function LuxuryPreloader() {
       {/* Bottom Footer: Golden Thread Hairline Progress Bar & 000-100 Counter */}
       <div className="relative z-10">
         <div className="flex items-end justify-between mb-3 font-mono">
-          <span className="text-[11px] text-[#D8C19A]/70 uppercase tracking-widest">
+          <span className="text-xs text-[#D8C19A]/70 uppercase tracking-widest">
             {count < 100 ? "Weaving in progress..." : "Masterpiece Ready"}
           </span>
           <span className="font-serif-display text-3xl sm:text-5xl text-[#D8C19A] font-light tracking-tight">

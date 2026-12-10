@@ -16,16 +16,15 @@ const SCATTER_PRESETS = [
 ];
 
 export default function ScatteredServices() {
-  const mobileSectionRef = useRef<HTMLDivElement>(null);
   const desktopSectionRef = useRef<HTMLDivElement>(null);
   const [scrollProgress, setScrollProgress] = useState(0);
   const prefersReducedMotion = usePrefersReducedMotion();
 
   useEffect(() => {
     const handleScroll = () => {
-      // Pick active section based on current viewport width
-      const isMobile = window.innerWidth < 640;
-      const targetEl = isMobile ? mobileSectionRef.current : desktopSectionRef.current;
+      // Only the desktop layout reacts to scroll.
+      if (window.innerWidth < 640) return;
+      const targetEl = desktopSectionRef.current;
       if (!targetEl) return;
 
       const rect = targetEl.getBoundingClientRect();
@@ -60,109 +59,22 @@ export default function ScatteredServices() {
   const arrangeProgress = Math.min(1, scrollProgress / 0.85);
   const easeProgress = Math.pow(arrangeProgress, 1.8);
 
-  const numCards = services.length; // 6 cards
-
-  // Stacking calculation for Mobile:
-  const stackPhase = Math.min(1, scrollProgress / 0.88);
-
-  // Active card index to display in counter (1 to 6)
-  const currentActiveCardIndex = Math.min(
-    numCards,
-    Math.max(1, Math.floor(stackPhase * (numCards - 1)) + 1)
-  );
 
   return (
     <>
-      {/* ========================================================================= */}
-      {/* 1. MOBILE VIEW (Sticky Deck Stacking): < sm                                */}
-      {/* ========================================================================= */}
-      <div
-        ref={mobileSectionRef}
-        className="block sm:hidden relative w-full"
-        style={{
-          // Enough runway for each card to rise without a long dead scroll
-          height: prefersReducedMotion ? "auto" : "260vh",
-        }}
-      >
-        <div
-          className={`${
-            prefersReducedMotion
-              ? "relative py-12 px-4 flex flex-col gap-5"
-              : "sticky top-0 h-[100dvh] max-h-[100dvh] flex flex-col justify-start pt-20 pb-16 px-4 overflow-hidden"
-          }`}
-        >
-          {/* Mobile Header */}
-          <div className="mb-4 text-left flex flex-col gap-2 flex-shrink-0">
-            <div>
-              <p className="text-xs font-semibold tracking-[0.16em] text-[#7E5C30]">
-                What we make
-              </p>
-              <h2 className="mt-1 font-serif-display text-2xl text-[#3A2025]">
-                Aari work, by the piece
-              </h2>
-            </div>
-
-            {!prefersReducedMotion && (
-              <div className="flex items-center justify-between w-full pt-1">
-                <span className="text-[11px] font-medium text-[#7E5C30] flex items-center gap-1.5">
-                  <span className="inline-block w-2 h-2 rounded-full bg-[#B08A57] animate-ping" />
-                  Scroll to stack designs
-                </span>
-                <span className="text-xs font-mono font-bold text-[#6B2638] bg-[#FFFFFF] px-3 py-1 rounded-full ring-1 ring-[#D8C19A]/60 shadow-xs">
-                  {currentActiveCardIndex} / {numCards}
-                </span>
-              </div>
-            )}
-          </div>
-
-          {/* Mobile Stacking Arena */}
-          {prefersReducedMotion ? (
-            services.map((s, i) => (
-              <CardContent key={s.title} s={s} index={i} total={numCards} />
-            ))
-          ) : (
-            <div className="relative flex-1 min-h-[360px] max-h-[460px] w-full flex items-center justify-center">
-              {services.map((s, i) => {
-                const stepDuration = 1 / (numCards - 1);
-                const stepStart = (i - 1) * stepDuration;
-                const stepEnd = i * stepDuration;
-
-                let cardProgress = 0;
-                if (i === 0) {
-                  cardProgress = 1;
-                } else if (stackPhase <= stepStart) {
-                  cardProgress = 0;
-                } else if (stackPhase >= stepEnd) {
-                  cardProgress = 1;
-                } else {
-                  cardProgress = (stackPhase - stepStart) / (stepEnd - stepStart);
-                }
-
-                const eased = 1 - Math.pow(1 - cardProgress, 2.5);
-                const translateY = i === 0 ? 0 : (1 - eased) * 130;
-                const topOffset = i * 4;
-                const scale = 0.95 + eased * 0.05;
-                const opacity = i === 0 ? 1 : cardProgress <= 0.02 ? 0 : Math.min(1, cardProgress * 4);
-
-                return (
-                  <div
-                    key={s.title}
-                    className="absolute inset-x-0 w-full will-change-transform"
-                    style={{
-                      top: `${topOffset}px`,
-                      transform: `translate3d(0, ${translateY}%, 0) scale(${scale})`,
-                      opacity: opacity,
-                      zIndex: 10 + i,
-                      pointerEvents: cardProgress > 0.85 ? "auto" : "none",
-                    }}
-                  >
-                    <CardContent s={s} index={i} total={numCards} />
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
+      {/* Phones: a plain list. Every service is readable at a glance with
+          normal scrolling (the old sticky "stack" took ~3 screens and hid
+          cards behind one another). */}
+      <div className="sm:hidden px-4 py-14">
+        <p className="text-xs font-semibold tracking-[0.16em] text-[#7E5C30]">What we make</p>
+        <h2 className="mt-1 font-serif-display text-2xl text-[#3A2025]">Aari work, by the piece</h2>
+        <ul className="mt-6 grid gap-3.5">
+          {services.map((s, i) => (
+            <li key={s.title}>
+              <CardContent s={s} index={i} />
+            </li>
+          ))}
+        </ul>
       </div>
 
       {/* ========================================================================= */}
@@ -204,10 +116,10 @@ export default function ScatteredServices() {
                   />
                   <span className="font-medium">
                     {arrangeProgress >= 0.95
-                      ? "✨ Perfectly stitched & arranged"
+                      ? "Perfectly stitched & arranged"
                       : "Scroll to arrange the crafts"}
                   </span>
-                  <span className="text-[#B08A57] font-bold">
+                  <span className="text-[#7A5418] font-bold">
                     {Math.round(arrangeProgress * 100)}%
                   </span>
                 </div>
@@ -255,7 +167,7 @@ export default function ScatteredServices() {
                           <div className="overflow-hidden rounded-2xl inline-block transition-transform duration-300 group-hover:scale-105">
                             <ServiceIcon title={s.title} className="h-9 w-9 text-[#6B2638]" />
                           </div>
-                          <span className="text-[11px] font-mono text-[#B08A57] font-semibold bg-[#F8F3EC] px-2.5 py-0.5 rounded-full ring-1 ring-[#D8C19A]/40">
+                          <span aria-hidden="true" className="text-xs font-mono text-[#7A5418] font-semibold bg-[#F8F3EC] px-2.5 py-0.5 rounded-full ring-1 ring-[#D8C19A]/40">
                             0{i + 1}
                           </span>
                         </div>
@@ -289,49 +201,31 @@ function hasPrice(price: string | undefined): boolean {
   return Boolean(price) && price !== "Custom quote";
 }
 
-// Mobile Card Component
-function CardContent({
-  s,
-  index,
-  total,
-}: {
-  s: (typeof services)[number];
-  index: number;
-  total: number;
-}) {
+// Phone card: icon + title row, short description, price and quote button.
+function CardContent({ s, index }: { s: (typeof services)[number]; index: number }) {
   return (
     <a
       href="#enquiry"
-      className="group block rounded-3xl bg-[#FFFFFF] p-6 ring-1 ring-[#D8C19A]/80 transition-all flex flex-col justify-between"
-      style={{
-        boxShadow: "0 18px 40px -12px rgba(58, 32, 37, 0.22), 0 2px 8px rgba(58, 32, 37, 0.08)",
-      }}
+      className="group flex flex-col rounded-3xl bg-[#FFFFFF] p-5 ring-1 ring-[#D8C19A]/70 shadow-[0_12px_28px_-16px_rgba(58,32,37,0.3)] active:scale-[0.99] transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B2638] focus-visible:ring-offset-2"
     >
-      <div>
-        <div className="flex items-center justify-between">
-          <div className="overflow-hidden rounded-2xl inline-block bg-[#F8F3EC] p-2.5 ring-1 ring-[#D8C19A]/40 shadow-xs">
-            <ServiceIcon title={s.title} className="h-8 w-8 text-[#6B2638]" />
-          </div>
-          <span className="text-[11px] font-mono text-[#B08A57] font-bold bg-[#F8F3EC] px-3 py-1 rounded-full ring-1 ring-[#D8C19A]/60">
-            0{index + 1} / 0{total}
-          </span>
+      <div className="flex items-center gap-3.5">
+        <div className="shrink-0 rounded-2xl bg-[#F8F3EC] p-2.5 ring-1 ring-[#D8C19A]/40">
+          <ServiceIcon title={s.title} className="h-7 w-7 text-[#6B2638]" />
         </div>
-        <h3 className="mt-4 font-serif-display text-xl text-[#3A2025]">{s.title}</h3>
-        <p className="mt-2 text-sm text-[#3A2025]/85 leading-relaxed line-clamp-3">
-          {s.desc}
-        </p>
+        <h3 className="min-w-0 flex-1 font-serif-display text-lg leading-snug text-[#3A2025]">{s.title}</h3>
+        <span aria-hidden="true" className="shrink-0 text-xs font-mono font-semibold text-[#7A5418]">
+          {String(index + 1).padStart(2, "0")}
+        </span>
       </div>
-
-      <div className="mt-6 flex items-center justify-between pt-4 border-t border-[#D8C19A]/40">
+      <p className="mt-3 text-sm text-[#3A2025]/85 leading-relaxed">{s.desc}</p>
+      <div className="mt-4 flex items-center justify-between gap-3 pt-3.5 border-t border-[#D8C19A]/40">
         {hasPrice(s.price) && (
           <div>
-            <span className="text-[10px] uppercase tracking-wider text-[#7E5C30]/70 font-semibold block">
-              Starting Price
-            </span>
+            <span className="block text-xs font-semibold text-[#7E5C30]">Starting price</span>
             <p className="text-base font-bold text-[#7E5C30]">{s.price}</p>
           </div>
         )}
-        <span className="ml-auto inline-flex items-center gap-1.5 text-xs font-bold text-[#FFFFFF] bg-[#6B2638] px-4 py-2 rounded-full shadow-sm active:scale-95 transition-transform">
+        <span className="ml-auto inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[#6B2638] px-5 text-sm font-bold text-[#FFFFFF] shadow-sm">
           <span>Get a quote</span>
           <span aria-hidden="true">→</span>
         </span>

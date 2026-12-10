@@ -7,9 +7,8 @@ import Hero from "@/components/Hero";
 import ThreadDivider from "@/components/ThreadDivider";
 import StudioSection from "@/components/StudioSection";
 import ScatteredServices from "@/components/ScatteredServices";
-import TestimonialMarquee from "@/components/TestimonialMarquee";
 import { Header, Faqs, FloatingActions } from "@/components/Chrome";
-import { site, services, testimonials } from "@/lib/site";
+import { site, services } from "@/lib/site";
 
 const footerLinks = [
   { label: "Home", href: "#home" },
@@ -17,7 +16,6 @@ const footerLinks = [
   { label: "About Us", href: "#about" },
   { label: "Services", href: "#services" },
   { label: "Process", href: "#process" },
-  { label: "Reviews", href: "#reviews" },
   { label: "Enquiry", href: "#enquiry" },
 ];
 
@@ -86,26 +84,8 @@ export default function Home() {
         <InteractiveProcess />
       </Section>
 
-      {/* REVIEWS (Right to Left Continuous Motion) */}
-      <section id="reviews" className="relative py-20 md:py-24 bg-[#F1E7DC] overflow-hidden">
-        <div className="mx-auto max-w-6xl px-4 mb-10 md:mb-12">
-          <Reveal>
-            <p className="text-xs font-medium tracking-[0.16em] text-gold-deep">In their words</p>
-            <div className="mt-3 flex items-end justify-between gap-8">
-              <h2 className="font-serif-display text-3xl md:text-4xl text-[#3A2025]">
-                What brides say
-              </h2>
-              <div className="stitch-rule hidden sm:block mb-2 h-0.5 w-24 shrink-0" aria-hidden="true" />
-            </div>
-          </Reveal>
-        </div>
-
-        {/* Continuous Right-to-Left Infinite Ribbon */}
-        <TestimonialMarquee />
-      </section>
-
       {/* Decorative Thread 3: Transition to Enquiry Section */}
-      <ThreadDivider variant="wave" className="bg-[#F1E7DC]" />
+      <ThreadDivider variant="wave" className="bg-[#F8F3EC]" />
 
       {/* ENQUIRY */}
       <section id="enquiry" className="relative py-20 bg-[#F8F3EC] text-[#3A2025] overflow-hidden">
@@ -129,7 +109,7 @@ export default function Home() {
               <li>
                 <a
                   href={`tel:${site.phone}`}
-                  className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 ring-1 ring-[#D8C19A] shadow-xs hover:text-[#6B2638] hover:ring-[#B08A57] transition"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-4 py-2 ring-1 ring-[#D8C19A] shadow-xs hover:text-[#6B2638] hover:ring-[#B08A57] transition"
                 >
                   <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 0 1-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 0 0-1.091-.852H4.5A2.25 2.25 0 0 0 2.25 4.5v2.25Z" />
@@ -142,7 +122,7 @@ export default function Home() {
                   href={`https://wa.me/${site.whatsapp}?text=${encodeURIComponent("Hi, I need aari work details")}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full bg-whatsapp px-4 py-2 text-white shadow-xs hover:bg-whatsapp-hover transition"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full bg-whatsapp px-4 py-2 text-white shadow-xs hover:bg-whatsapp-hover transition"
                 >
                   <span>WhatsApp us</span>
                 </a>
@@ -194,7 +174,7 @@ export default function Home() {
               />
               <div>
                 <h3 className="font-serif-display text-xl text-[#F8F3EC] leading-tight">{site.name}</h3>
-                <p className="text-[11px] text-[#B08A57]">Aari embroidery</p>
+                <p className="text-xs text-[#B08A57]">Aari embroidery</p>
               </div>
             </div>
             <p className="mt-3 text-sm text-[#F8F3EC]/80 leading-relaxed">{site.tagline} in {site.city}.</p>
@@ -204,7 +184,7 @@ export default function Home() {
                 href={site.instagram}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-xs text-[#F8F3EC]/90 hover:text-[#B08A57] hover:bg-white/15 transition-all duration-300 ring-1 ring-[#D8C19A]/20"
+                className="flex min-h-11 items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-sm text-[#F8F3EC]/90 hover:text-[#B08A57] hover:bg-white/15 transition-all duration-300 ring-1 ring-[#D8C19A]/20"
                 aria-label="Instagram"
               >
                 <svg className="h-4 w-4 fill-current" viewBox="0 0 24 24">
@@ -217,7 +197,7 @@ export default function Home() {
                 href={`https://wa.me/${site.whatsapp}`}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-xs text-[#F8F3EC]/90 hover:text-[#B08A57] hover:bg-white/15 transition-all duration-300 ring-1 ring-[#D8C19A]/20"
+                className="flex min-h-11 items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-sm text-[#F8F3EC]/90 hover:text-[#B08A57] hover:bg-white/15 transition-all duration-300 ring-1 ring-[#D8C19A]/20"
                 aria-label="WhatsApp"
               >
                 <svg className="h-4 w-4 fill-current text-[#25D366]" viewBox="0 0 24 24">
@@ -231,10 +211,10 @@ export default function Home() {
           {/* Column 2: Quick Links */}
           <div>
             <p className="text-[#B08A57] font-medium text-xs mb-3">Quick links</p>
-            <ul className="grid grid-cols-2 gap-x-6 gap-y-2.5 text-sm text-[#F8F3EC]/80">
+            <ul className="grid grid-cols-2 gap-x-6 text-sm text-[#F8F3EC]/80">
               {footerLinks.map((item) => (
                 <li key={item.href}>
-                  <a href={item.href} className="hover:text-[#B08A57] transition-colors duration-300 flex items-center gap-1.5">
+                  <a href={item.href} className="hover:text-[#B08A57] transition-colors duration-300 flex min-h-11 items-center gap-1.5">
                     <span className="text-[#B08A57] text-xs">›</span>
                     <span>{item.label}</span>
                   </a>
@@ -248,7 +228,7 @@ export default function Home() {
             <p className="text-[#B08A57] font-medium text-xs mb-1">Contact us</p>
             <p>{site.address}</p>
             <p>
-              <a href={`tel:${site.phone}`} className="hover:text-[#B08A57] transition-colors duration-300">{site.phoneDisplay}</a>
+              <a href={`tel:${site.phone}`} className="inline-flex min-h-11 items-center hover:text-[#B08A57] transition-colors duration-300">{site.phoneDisplay}</a>
             </p>
             <p>{site.timings}</p>
           </div>

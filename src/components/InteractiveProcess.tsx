@@ -137,14 +137,14 @@ export default function InteractiveProcess() {
               <span className="h-9 w-9 rounded-full bg-[#B08A57] text-[#3A2025] flex items-center justify-center font-serif-display text-sm font-bold shadow-lg ring-2 ring-white/40">
                 {step.n}
               </span>
-              <span className="rounded-full bg-black/60 backdrop-blur-md px-3 py-1 text-[11px] text-[#D8C19A] font-medium border border-white/20 shadow-md group-hover:bg-[#6B2638] transition-colors">
+              <span className="rounded-full bg-black/60 backdrop-blur-md px-3 py-1 text-xs text-[#D8C19A] font-medium border border-white/20 shadow-md group-hover:bg-[#6B2638] transition-colors">
                 Tap to expand
               </span>
             </div>
 
             {/* Bottom Overlay: Category, Title, Subtitle & Explanation Text */}
             <div className="absolute inset-x-0 bottom-0 p-5 text-white z-10 text-left">
-              <span className="inline-block rounded-md bg-[#6B2638] px-2.5 py-0.5 text-[10px] font-semibold text-[#D8C19A] mb-1.5 ring-1 ring-[#D8C19A]/30">
+              <span className="inline-block rounded-md bg-[#6B2638] px-2.5 py-0.5 text-xs font-semibold text-[#D8C19A] mb-1.5 ring-1 ring-[#D8C19A]/30">
                 Step {step.n} · {step.sub}
               </span>
               <h3 className="font-serif-display text-xl sm:text-2xl text-white font-bold leading-tight group-hover:text-[#F1E7DC] transition-colors">
@@ -212,7 +212,7 @@ export default function InteractiveProcess() {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between">
                     <span
-                      className={`text-[11px] font-medium tracking-wide uppercase ${
+                      className={`text-xs font-medium tracking-wide uppercase ${
                         isActive ? "text-[#D8C19A]" : "text-gold-deep"
                       }`}
                     >
@@ -415,7 +415,7 @@ export default function InteractiveProcess() {
           {/* Bottom Footer Info & WhatsApp CTA */}
           <div className="max-w-4xl mx-auto w-full bg-[#3A2025]/95 backdrop-blur-md rounded-2xl p-3.5 sm:p-4 ring-1 ring-[#D8C19A]/40 flex flex-col sm:flex-row items-center justify-between gap-3 text-white z-20 shrink-0">
             <div className="text-left w-full sm:w-auto">
-              <span className="text-[10px] sm:text-[11px] text-[#D8C19A] font-semibold">
+              <span className="text-xs sm:text-xs text-[#D8C19A] font-semibold">
                 {processSteps[modalStepIndex].sub}
               </span>
               <h3 className="font-serif-display text-base sm:text-lg text-white mt-0.5">

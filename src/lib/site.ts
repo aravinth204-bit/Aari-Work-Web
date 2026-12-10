@@ -174,26 +174,3 @@ export const faqs = [
     a: "Yes! We safely pack and courier finished blouses across Tamil Nadu, all over India, and internationally with tracking details provided.",
   },
 ];
-
-export const testimonials = [
-  {
-    name: "Priya R.",
-    place: "Gobichettipalayam",
-    text: "The bridal blouse work was superb. Perfect fit, and delivered right on time. All my friends keep asking where I got it!",
-  },
-  {
-    name: "Kavitha S.",
-    place: "Erode",
-    text: "Mithanya listened patiently and designed exactly what I wanted. The zardosi finishing is so neat and rich.",
-  },
-  {
-    name: "Deepa M.",
-    place: "Coimbatore",
-    text: "They sent it by courier with lovely packing. The blouse fit exactly, without any alteration. Highly recommended!",
-  },
-  {
-    name: "Soundarya V.",
-    place: "Tiruppur",
-    text: "My wedding reception blouse was the highlight of the event. Intricate peacock motif with original kundan stones.",
-  },
-];

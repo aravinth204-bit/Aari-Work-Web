@@ -6,7 +6,7 @@ import { site, faqs } from "@/lib/site";
 import { useI18n } from "@/lib/i18n";
 import { lockScroll, unlockScroll } from "@/lib/scroll-lock";
 
-const SECTION_IDS = ["gallery", "about", "services", "process", "reviews", "enquiry", "faq", "contact"];
+const SECTION_IDS = ["gallery", "about", "services", "process", "enquiry", "faq", "contact"];
 
 export function Header() {
   const [open, setOpen] = useState(false);
@@ -20,7 +20,6 @@ export function Header() {
     [t("nav.about"), "#about"],
     [t("nav.services"), "#services"],
     [t("nav.process"), "#process"],
-    [t("nav.reviews"), "#reviews"],
     [t("nav.contact"), "#contact"],
   ];
 
@@ -71,7 +70,7 @@ export function Header() {
       }`}
     >
       <div className="mx-auto max-w-6xl px-4 h-16 flex items-center justify-between">
-        <a href="#home" className="flex items-center gap-2.5 group">
+        <a href="#home" className="flex min-h-11 items-center gap-2.5 group">
           <Image
             src="/images/Logo-256.png"
             alt={site.name}
@@ -127,7 +126,7 @@ export function Header() {
           <button
             type="button"
             onClick={() => setOpen((prev) => !prev)}
-            className="relative z-[60] flex h-10 w-10 items-center justify-center rounded-full bg-white/40 ring-1 ring-[#D8C19A]/40 text-[#3A2025] active:scale-95"
+            className="relative z-[60] flex h-11 w-11 items-center justify-center rounded-full bg-white/40 ring-1 ring-[#D8C19A]/40 text-[#3A2025] active:scale-95"
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             aria-controls="mobile-menu"
@@ -160,7 +159,7 @@ export function Header() {
           </div>
 
           <nav className="relative z-10 flex w-full max-w-xs flex-col items-center space-y-2.5 text-center">
-            <p className="text-[11px] font-medium tracking-widest text-[#B08A57] uppercase mb-1">
+            <p className="text-xs font-medium tracking-widest text-[#B08A57] uppercase mb-1">
               {site.name} Menu
             </p>
 

@@ -94,7 +94,7 @@ export default function StudioSection() {
 
             {/* Video Live Badge */}
             <div className="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full bg-[#3A2025]/85 backdrop-blur-md px-3.5 py-1 text-xs font-medium text-[#D8C19A] ring-1 ring-[#D8C19A]/40 shadow-sm pointer-events-none">
-              <span className="w-2 h-2 rounded-full bg-[#B08A57] animate-pulse" />
+              <span className="w-2 h-2 rounded-full bg-[#B08A57] animate-pulse motion-reduce:animate-none" />
               <span>Inside the Studio</span>
             </div>
           </div>
@@ -123,7 +123,7 @@ export default function StudioSection() {
               {site.name} was founded by{" "}
               <strong className="text-[#6B2638] font-semibold">{site.owner}</strong> as a passionate
               handmade studio in {site.city}. With an eye for traditional artistry and custom
-              perfection, {site.owner} and her team have crafted 2500+ dream bridal blouses for brides
+              perfection, {site.owner} and her team have crafted 150+ dream bridal blouses for brides
               across South India.
             </p>
             <p>
