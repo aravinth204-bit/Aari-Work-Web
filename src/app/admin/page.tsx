@@ -390,7 +390,7 @@ export default function AdminPage() {
             <DashboardTab
               enquiries={enquiries}
               metrics={metrics}
-              galleryCount={galleryItems.length}
+              galleryItems={galleryItems}
               todayStr={todayStr}
               onSelectTab={switchTab}
               onShowTodayDeliveries={() => {
@@ -451,6 +451,7 @@ export default function AdminPage() {
 
       <CreateOrderModal
         open={isCreateOrderOpen}
+        enquiries={enquiries}
         onClose={() => setIsCreateOrderOpen(false)}
         onCreated={fetchEnquiries}
         onSessionExpired={() => {
