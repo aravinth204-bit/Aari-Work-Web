@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { useFocusTrap } from "@/lib/use-focus-trap";
 import {
   Printer,
   MessageCircle,
@@ -77,8 +78,18 @@ export default function OrderDetailDrawer({
   };
 
 
+  // Focus moves into the drawer and returns to the opener on close.
+  const drawerRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(drawerRef, true);
+
   return (
-    <div className="lux-drawer-in fixed inset-y-0 right-0 left-0 md:left-72 z-40 bg-[#FDFBF7] flex flex-col overflow-hidden shadow-[-24px_0_60px_-30px_rgba(58,32,37,0.45)] border-l border-[#D8C19A]/50">
+    <div
+      ref={drawerRef}
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Order ORD-#${order.id}, ${order.name}`}
+      className="lux-drawer-in fixed inset-y-0 right-0 left-0 md:left-72 z-40 bg-[#FDFBF7] flex flex-col overflow-hidden shadow-[-24px_0_60px_-30px_rgba(58,32,37,0.45)] border-l border-[#D8C19A]/50"
+    >
       {/* Main Full-Page Order Dossier Container */}
       <div data-lenis-prevent className="relative w-full h-full flex flex-col justify-between overflow-hidden">
         {/* ========================================================== */}
@@ -232,7 +243,11 @@ export default function OrderDetailDrawer({
                 Billing & Accounts
               </span>
               <span className="text-xs text-white/70">
-                {balance > 0 ? `₹${balance.toLocaleString("en-IN")} Pending` : "100% Paid"}
+                {total === 0
+                  ? "Price not set yet"
+                  : balance > 0
+                    ? `₹${balance.toLocaleString("en-IN")} Pending`
+                    : "100% Paid"}
               </span>
             </div>
 
@@ -331,7 +346,7 @@ export default function OrderDetailDrawer({
                 ) : (
                   <span className="font-medium text-[#3A2025] flex items-center gap-1 mt-0.5">
                     <MapPin className="w-3 h-3 text-[#7E5C30]" />
-                    <span>{formData.city || "Gobichettipalayam"}</span>
+                    <span>{formData.city || "Not given"}</span>
                   </span>
                 )}
               </div>
@@ -383,6 +398,15 @@ export default function OrderDetailDrawer({
                   </span>
                 )}
               </div>
+
+              {order.budget && (
+                <div>
+                  <span className="text-[11px] font-semibold text-[#7E5C30] block">Customer&apos;s budget (from website form)</span>
+                  <span className="mt-0.5 inline-block rounded-full bg-[#F8F3EC] px-3 py-1 text-sm font-bold text-[#7A5418] ring-1 ring-[#D8C19A]/50">
+                    {order.budget}
+                  </span>
+                </div>
+              )}
 
               <div>
                 <label htmlFor="ord-customer-special-instructions" className="text-[11px] font-semibold text-[#7E5C30] block">Customer Special Instructions</label>

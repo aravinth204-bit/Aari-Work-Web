@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { useFocusTrap } from "@/lib/use-focus-trap";
 import {
   MessageCircle,
   Phone,
@@ -42,8 +43,18 @@ export default function CustomerDetailDrawer({
 }: CustomerDetailDrawerProps) {
   const pendingDues = Math.max(0, customer.totalSpent - customer.totalAdvance);
 
+  // Focus moves into the drawer and returns to the opener on close.
+  const drawerRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(drawerRef, true);
+
   return (
-    <div className="lux-drawer-in fixed inset-y-0 right-0 left-0 md:left-72 z-40 bg-[#FDFBF7] flex flex-col overflow-hidden shadow-[-24px_0_60px_-30px_rgba(58,32,37,0.45)] border-l border-[#D8C19A]/50">
+    <div
+      ref={drawerRef}
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Customer ${customer.name}`}
+      className="lux-drawer-in fixed inset-y-0 right-0 left-0 md:left-72 z-40 bg-[#FDFBF7] flex flex-col overflow-hidden shadow-[-24px_0_60px_-30px_rgba(58,32,37,0.45)] border-l border-[#D8C19A]/50"
+    >
       {/* ========================================================== */}
       {/* TOP PROMINENT ACTION BAR                                   */}
       {/* ========================================================== */}

@@ -77,13 +77,14 @@ export async function POST(request: Request) {
     }
 
     const name = String(body.name ?? "").trim().slice(0, 120);
-    const mobile = String(body.mobile ?? "").trim();
+    const mobile = String(body.mobile ?? "").trim().slice(0, 24);
     const workType = String(body.workType ?? "").trim().slice(0, 80);
 
     if (name.length < 2) {
       return NextResponse.json({ error: "Please enter your name." }, { status: 400 });
     }
-    if (!/^[0-9+\s-]{10,15}$/.test(mobile)) {
+    // Accept the ways people type numbers: spaces, dashes, dots, brackets, +91.
+    if (!/^\+?\d{10,13}$/.test(mobile.replace(/[\s().-]/g, ""))) {
       return NextResponse.json({ error: "Please enter a valid mobile number." }, { status: 400 });
     }
     if (!workType) {

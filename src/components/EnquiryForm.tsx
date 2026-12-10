@@ -4,6 +4,18 @@ import { useState } from "react";
 import { site, workTypes } from "@/lib/site";
 import { trackEvent } from "@/lib/analytics";
 
+/** 10-digit Indian mobile, optionally with +91 / 91 / 0 and any spacing. */
+function isValidMobile(value: string): boolean {
+  const digits = value.replace(/\D/g, "");
+  return (
+    digits.length === 10 ||
+    (digits.length === 12 && digits.startsWith("91")) ||
+    (digits.length === 11 && digits.startsWith("0"))
+  );
+}
+
+const MOBILE_ERROR = "Please enter a 10-digit mobile number, for example 98765 43210.";
+
 const budgets = ["Below ₹1,500", "₹1,500 – ₹3,000", "₹3,000 – ₹6,000", "₹6,000+", "Not decided"];
 
 export default function EnquiryForm() {
@@ -19,11 +31,18 @@ export default function EnquiryForm() {
   });
   const [status, setStatus] = useState<"idle" | "loading" | "done" | "error">("idle");
   const [error, setError] = useState("");
+  // Shown under the mobile field itself, not only above the button.
+  const [mobileError, setMobileError] = useState("");
 
   const set = (k: string, v: string) => setForm((f) => ({ ...f, [k]: v }));
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (!isValidMobile(form.mobile)) {
+      setMobileError(MOBILE_ERROR);
+      document.getElementById("enquiry-mobile")?.focus();
+      return;
+    }
     setStatus("loading");
     setError("");
     try {
@@ -34,7 +53,13 @@ export default function EnquiryForm() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error ?? "Failed");
+        if (/mobile/i.test(data.error ?? "")) {
+          setMobileError(MOBILE_ERROR);
+          setStatus("idle");
+          document.getElementById("enquiry-mobile")?.focus();
+          return;
+        }
+        setError(data.error ?? "Could not send your enquiry. Please try again or message us on WhatsApp.");
         setStatus("error");
         return;
       }
@@ -104,7 +129,26 @@ export default function EnquiryForm() {
         </div>
         <div>
           <label htmlFor="enquiry-mobile" className="text-xs font-medium text-[#3A2025]/80">Mobile / WhatsApp *</label>
-          <input id="enquiry-mobile" name="mobile" type="tel" inputMode="tel" autoComplete="tel" className={input} value={form.mobile} onChange={(e) => set("mobile", e.target.value)} placeholder="98765 43210" required />
+          <input id="enquiry-mobile" name="mobile" type="tel" inputMode="tel" autoComplete="tel" className={`${input} ${mobileError ? "!border-red-600" : ""}`}
+            value={form.mobile}
+            onChange={(e) => {
+              set("mobile", e.target.value);
+              // Once an error is shown, clear it as soon as the number is fixed.
+              if (mobileError && isValidMobile(e.target.value)) setMobileError("");
+            }}
+            onBlur={() => {
+              if (form.mobile.trim() && !isValidMobile(form.mobile)) setMobileError(MOBILE_ERROR);
+            }}
+            aria-invalid={mobileError ? true : undefined}
+            aria-describedby={mobileError ? "enquiry-mobile-error" : undefined}
+            placeholder="98765 43210"
+            required
+          />
+          {mobileError && (
+            <p id="enquiry-mobile-error" role="alert" className="mt-1.5 text-sm text-red-700">
+              {mobileError}
+            </p>
+          )}
         </div>
       </div>
 

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { useFocusTrap } from "@/lib/use-focus-trap";
 import { History, Plus, X } from "lucide-react";
 import { notify } from "./premium";
 import type { EnquiryRecord } from "./types";
@@ -56,6 +57,10 @@ export default function CreateOrderModal({
   const [newOrderData, setNewOrderData] = useState(EMPTY_ORDER);
   const [creatingOrder, setCreatingOrder] = useState(false);
   const [autoFill, setAutoFill] = useState<AutoFill | null>(null);
+  // Focus moves into the sheet, Tab stays inside, and returns to the opener on
+  // close. Escape / Back are handled by the page's overlay history.
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(dialogRef, open);
 
   /** Puts back the defaults for fields that still hold auto-filled values. */
   function withoutAutoFill(draft: OrderDraft, fill: AutoFill): OrderDraft {
@@ -140,6 +145,7 @@ export default function CreateOrderModal({
     <div className="lux-backdrop fixed inset-0 z-50 bg-[#2A151A]/55 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
       {/* Phones: bottom sheet; larger screens: centred card */}
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label="Create walk-in order"

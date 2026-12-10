@@ -7,6 +7,7 @@ import { gallery as defaultGallery, galleryCategories, GalleryItem, site } from 
 import Reveal from "@/components/Reveal";
 import { useMounted } from "@/lib/use-mounted";
 import { useFocusTrap } from "@/lib/use-focus-trap";
+import { useBackToClose } from "@/lib/use-back-to-close";
 import { lockScroll, unlockScroll } from "@/lib/scroll-lock";
 import TiltSpotlightCard from "@/components/TiltSpotlightCard";
 
@@ -69,6 +70,7 @@ export default function Gallery() {
 
   // Lock page scroll (including the Lenis smooth scroller) while the lightbox is open
   const lightboxOpen = selectedIndex !== null;
+  useBackToClose(lightboxOpen, closeLightbox);
   useEffect(() => {
     if (!lightboxOpen) return;
     lockScroll();

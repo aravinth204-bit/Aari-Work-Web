@@ -34,6 +34,8 @@
 
 html {
   scroll-padding-top: 4.5rem;
+  /* Phones: keep focused fields clear of the fixed Call/WhatsApp/Enquiry bar. */
+  scroll-padding-bottom: 6rem;
   scroll-behavior: smooth;
 }
 

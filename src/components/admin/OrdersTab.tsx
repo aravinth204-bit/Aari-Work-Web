@@ -171,8 +171,13 @@ export default function OrdersTab({
                       {order.workType}
                     </span>
                     {order.city && (
-                      <span className="text-[11px] text-[#7E5C30]">
+                      <span className="text-[11px] text-[#7E5C30] block">
                         {order.city}
+                      </span>
+                    )}
+                    {order.budget && (
+                      <span className="text-[11px] font-semibold text-[#7A5418] block">
+                        Budget: {order.budget}
                       </span>
                     )}
                   </td>
@@ -285,6 +290,12 @@ export default function OrdersTab({
                     {order.deliveryDate || "Not Set"}
                   </span>
                 </div>
+                {order.budget && (
+                  <div className="flex justify-between gap-3">
+                    <span className="text-[#7E5C30] shrink-0">Customer budget:</span>
+                    <span className="font-bold text-[#7A5418] text-right">{order.budget}</span>
+                  </div>
+                )}
                 <div className="flex justify-between pt-1 border-t border-[#D8C19A]/20">
                   <span className="text-[#7E5C30]">Payment:</span>
                   <span className="font-bold text-[#0F7A6C]">
