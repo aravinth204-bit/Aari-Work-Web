@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { Expand, MessageCircle } from "lucide-react";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { createPortal } from "react-dom";
 import { gallery as defaultGallery, galleryCategories, GalleryItem, site } from "@/lib/site";
@@ -10,6 +11,18 @@ import { useFocusTrap } from "@/lib/use-focus-trap";
 import { useBackToClose } from "@/lib/use-back-to-close";
 import { lockScroll, unlockScroll } from "@/lib/scroll-lock";
 import TiltSpotlightCard from "@/components/TiltSpotlightCard";
+
+/**
+ * Admin types the starting price freely ("100000", "₹ 4,500", "On request").
+ * Plain numbers become "From ₹1,00,000"; anything else is shown as typed.
+ */
+function formatPrice(raw?: string): string {
+  const text = (raw || "").trim();
+  if (!text) return "";
+  const digits = text.replace(/₹|rs\.?|inr|,|\s/gi, "");
+  if (/^\d+$/.test(digits)) return `From ₹${Number(digits).toLocaleString("en-IN")}`;
+  return text;
+}
 
 export default function Gallery() {
   const [items, setItems] = useState<GalleryItem[]>(defaultGallery);
@@ -106,7 +119,7 @@ export default function Gallery() {
   return (
     <div>
       {/* Category Filter Pills */}
-      <div className="flex flex-wrap items-center justify-center gap-2 mb-10">
+      <div className="flex flex-wrap items-center justify-center gap-2 mb-5 sm:mb-10">
         {categories.map((cat) => (
           <button
             key={cat}
@@ -126,6 +139,12 @@ export default function Gallery() {
           </button>
         ))}
       </div>
+
+      {/* Phones lose the per-card "view" line, so say it once here */}
+      <p className="sm:hidden mb-4 flex items-center justify-center gap-1.5 text-sm text-[#7E5C30]">
+        <Expand aria-hidden="true" className="h-4 w-4 shrink-0" />
+        Tap a design to see it up close &amp; get a quote
+      </p>
 
       {/* Grid Layout: 3 Columns Desktop */}
       <div className="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-7">
@@ -149,29 +168,33 @@ export default function Gallery() {
               <div className="absolute inset-0 bg-gradient-to-t from-[#3A2025]/90 via-[#3A2025]/30 to-transparent transition-opacity duration-500 opacity-70 group-hover:opacity-85" />
               <div className="absolute inset-0 bg-[#6B2638]/15 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
 
-              {/* Top Category Badge */}
-              <span className="absolute top-3 left-3 rounded-full bg-[#3A2025]/85 backdrop-blur-md px-3 py-1 text-xs font-medium text-[#D8C19A] ring-1 ring-[#D8C19A]/30 group-hover:ring-[#B08A57]/80 group-hover:bg-[#6B2638]/90 group-hover:text-white transition-all duration-300">
+              {/* Category: the only thing on top, one line, never under another chip */}
+              <span className="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 max-w-[calc(100%-3.5rem)] sm:max-w-[calc(100%-1.5rem)] truncate rounded-full bg-[#3A2025]/85 backdrop-blur-md px-2.5 sm:px-3 py-1 text-xs font-medium text-[#D8C19A] ring-1 ring-[#D8C19A]/30 group-hover:ring-[#B08A57]/80 group-hover:bg-[#6B2638]/90 group-hover:text-white transition-all duration-300">
                 {g.cat}
               </span>
 
-              {/* Price Tag if set from Admin */}
-              {g.price && (
-                <span className="absolute top-3 right-3 rounded-full bg-[#0F7A6C]/90 backdrop-blur-md px-3 py-1 text-xs font-bold text-white shadow-sm ring-1 ring-white/30">
-                  {g.price}
-                </span>
-              )}
+              {/* "Opens larger" cue for phones (desktop shows the text link below) */}
+              <span aria-hidden="true" className="sm:hidden absolute top-2.5 right-2.5 grid h-8 w-8 place-items-center rounded-full bg-[#3A2025]/75 backdrop-blur-md text-[#F1E7DC] ring-1 ring-[#D8C19A]/40">
+                <Expand className="h-4 w-4" />
+              </span>
 
-              {/* Title & Info */}
-              <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 text-left text-white z-10 transition-transform duration-300 group-hover:-translate-y-1">
-                <h3 className="font-serif-display text-base md:text-lg text-white leading-tight drop-shadow-sm group-hover:text-[#F1E7DC] transition-colors">
+              {/* Title + price. Phones: just these two; description and the
+                  "view" hint appear from sm up, where there is room. */}
+              <div className="absolute inset-x-0 bottom-0 p-3 sm:p-5 text-left text-white z-10 transition-transform duration-300 group-hover:-translate-y-1">
+                <h3 className="font-serif-display text-[15px] sm:text-base md:text-lg text-white leading-snug line-clamp-2 drop-shadow-sm group-hover:text-[#F1E7DC] transition-colors">
                   {g.title}
                 </h3>
+                {g.price && (
+                  <p className="mt-1.5 inline-block rounded-full bg-[#0F7A6C] px-2.5 py-0.5 text-xs sm:text-sm font-bold text-white shadow-sm">
+                    {formatPrice(g.price)}
+                  </p>
+                )}
                 {g.desc && (
-                  <p className="mt-1 text-xs text-white/80 line-clamp-2 font-light drop-shadow-xs">
+                  <p className="hidden sm:block mt-1.5 text-xs text-white/80 line-clamp-2 font-light drop-shadow-xs">
                     {g.desc}
                   </p>
                 )}
-                <span className="mt-2.5 inline-flex items-center gap-1.5 text-xs text-[#D8C19A] font-medium group-hover:text-white transition-colors duration-300">
+                <span className="hidden sm:inline-flex mt-2.5 items-center gap-1.5 text-xs text-[#D8C19A] font-medium group-hover:text-white transition-colors duration-300">
                   <span>View craftsmanship & quote</span>
                   <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1">→</span>
                 </span>
@@ -217,11 +240,16 @@ export default function Gallery() {
               <h2 className="font-serif-display text-lg sm:text-2xl font-semibold mt-0.5">
                 {activeItem.title}
               </h2>
+              {activeItem.price && (
+                <p className="sm:hidden mt-1 inline-block rounded-full bg-[#0F7A6C] px-2.5 py-0.5 text-xs font-bold text-white">
+                  {formatPrice(activeItem.price)}
+                </p>
+              )}
             </div>
             <div className="flex items-center gap-3">
               {activeItem.price && (
                 <span className="hidden sm:inline-block px-3 py-1 rounded-full bg-[#0F7A6C] text-xs font-bold text-white shadow-xs">
-                  {activeItem.price}
+                  {formatPrice(activeItem.price)}
                 </span>
               )}
               <button
@@ -266,7 +294,8 @@ export default function Gallery() {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0F7A6C] text-white text-xs font-semibold hover:bg-[#0B665C] transition-all shadow-md active:scale-95"
               >
-                <span>💬 WhatsApp Inquiry</span>
+                <MessageCircle aria-hidden="true" className="h-4 w-4" />
+                <span>WhatsApp Inquiry</span>
               </a>
             </div>
           </div>

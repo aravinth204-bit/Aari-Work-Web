@@ -81,6 +81,21 @@ export default function InteractiveProcess() {
   const [isHovered, setIsHovered] = useState(false);
   const mounted = useMounted();
   const dialogRef = useRef<HTMLDivElement>(null);
+  const desktopRef = useRef<HTMLDivElement>(null);
+  const [desktopInView, setDesktopInView] = useState(false);
+
+  // The tour only runs while the desktop stepper is actually on screen, so a
+  // visitor arriving from the hero always starts at step 1.
+  useEffect(() => {
+    const el = desktopRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setDesktopInView(entry.isIntersecting),
+      { threshold: 0.35 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   const closeProcessModal = useCallback(() => setModalStepIndex(null), []);
 
@@ -94,17 +109,34 @@ export default function InteractiveProcess() {
     return unlockScroll;
   }, [modalOpen]);
 
-  // Auto-play step timer for desktop preview. Pauses on hover, while the modal
-  // is open, when the visitor turns it off, and for reduced-motion visitors.
-  useEffect(() => {
-    if (!autoPlay || isHovered || modalStepIndex !== null) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const tourRunning = autoPlay && !isHovered && modalStepIndex === null && desktopInView;
+  const nextStep = useCallback(
+    () => setActiveIndex((prev) => (prev + 1) % processSteps.length),
+    [],
+  );
 
-    const timer = setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % processSteps.length);
-    }, 7000);
-    return () => clearInterval(timer);
-  }, [autoPlay, isHovered, modalStepIndex]);
+  // Desktop tour: each step's video plays through, then the next step starts.
+  // Long clips are cut off at 15s. Pauses on hover, while the modal is open,
+  // when the visitor turns it off, off screen, and for reduced-motion visitors.
+  useEffect(() => {
+    if (!tourRunning) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = setTimeout(nextStep, 15000);
+    return () => clearTimeout(timer);
+  }, [tourRunning, activeIndex, nextStep]);
+
+  const handleStepVideoEnded = useCallback(
+    (video: HTMLVideoElement) => {
+      if (tourRunning) {
+        nextStep();
+      } else {
+        // Tour paused: keep the current step's video looping.
+        video.currentTime = 0;
+        video.play().catch(() => {});
+      }
+    },
+    [tourRunning, nextStep],
+  );
 
   const activeStep = processSteps[activeIndex];
 
@@ -126,6 +158,8 @@ export default function InteractiveProcess() {
             <SmartVideo
               src={step.mediaSrc}
               poster={step.poster}
+              threshold={0}
+              rootMargin="-49% 0px -49% 0px"
               className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
             />
 
@@ -165,6 +199,7 @@ export default function InteractiveProcess() {
 
       {/* DESKTOP VIEW: 4 Step Interactive Stepper */}
       <div
+        ref={desktopRef}
         className="hidden lg:grid lg:grid-cols-12 gap-8 items-center"
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
@@ -254,6 +289,8 @@ export default function InteractiveProcess() {
               key={activeStep.mediaSrc}
               src={activeStep.mediaSrc}
               poster={activeStep.poster}
+              loop={false}
+              onEnded={handleStepVideoEnded}
               className="w-full h-full object-cover transition-all duration-700 animate-fadeIn"
             />
 

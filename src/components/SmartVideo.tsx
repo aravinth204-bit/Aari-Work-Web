@@ -8,6 +8,16 @@ type SmartVideoProps = {
   className?: string;
   controls?: boolean;
   muted?: boolean;
+  /** Loop forever (default). Turn off to get onEnded once per play-through. */
+  loop?: boolean;
+  onEnded?: (video: HTMLVideoElement) => void;
+  /** How much of the video must be on screen before it plays. */
+  threshold?: number;
+  /**
+   * Shrinks the "on screen" area. "-49% 0px -49% 0px" means: play only while
+   * the video crosses the middle of the screen, so stacked videos take turns.
+   */
+  rootMargin?: string;
 };
 
 /**
@@ -21,6 +31,10 @@ export default function SmartVideo({
   className = "",
   controls = false,
   muted = true,
+  loop = true,
+  onEnded,
+  threshold = 0.25,
+  rootMargin = "0px",
 }: SmartVideoProps) {
   const ref = useRef<HTMLVideoElement>(null);
   const [inView, setInView] = useState(false);
@@ -35,12 +49,12 @@ export default function SmartVideo({
         setInView(entry.isIntersecting);
         if (entry.isIntersecting) setHasBeenInView(true);
       },
-      { threshold: 0.25 },
+      { threshold, rootMargin },
     );
 
     observer.observe(el);
     return () => observer.disconnect();
-  }, []);
+  }, [threshold, rootMargin]);
 
   useEffect(() => {
     const el = ref.current;
@@ -62,7 +76,8 @@ export default function SmartVideo({
     <video
       ref={ref}
       muted={muted}
-      loop
+      loop={loop}
+      onEnded={onEnded ? (e) => onEnded(e.currentTarget) : undefined}
       playsInline
       preload="none"
       poster={hasBeenInView ? poster : undefined}
