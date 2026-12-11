@@ -65,25 +65,25 @@ export default function RevenueTab({
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="font-bold text-sm text-[#3A2025] truncate">{order.name}</p>
-                    <p className="text-[11px] text-[#7E5C30] truncate">
+                    <p className="text-xs text-[#7E5C30] truncate">
                       <span className="font-mono font-bold">#{order.id}</span> · {order.workType}
                     </p>
                   </div>
-                  <span className="shrink-0 capitalize px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#F8F3EC] ring-1 ring-[#D8C19A]">
+                  <span className="shrink-0 capitalize px-2 py-0.5 rounded-full text-xs font-bold bg-[#F8F3EC] ring-1 ring-[#D8C19A]">
                     {order.status.replace(/_/g, " ")}
                   </span>
                 </div>
                 <dl className="mt-3 grid grid-cols-3 gap-2 text-center">
                   <div className="rounded-xl bg-[#F8F3EC]/70 py-1.5">
-                    <dt className="text-[11px] uppercase tracking-wider text-[#7E5C30]">Total</dt>
+                    <dt className="text-xs uppercase tracking-wider text-[#7E5C30]">Total</dt>
                     <dd className="text-xs font-bold text-[#3A2025]">₹{total.toLocaleString("en-IN")}</dd>
                   </div>
                   <div className="rounded-xl bg-emerald-50/80 py-1.5">
-                    <dt className="text-[11px] uppercase tracking-wider text-[#0F7A6C]">Advance</dt>
+                    <dt className="text-xs uppercase tracking-wider text-[#0F7A6C]">Advance</dt>
                     <dd className="text-xs font-bold text-[#0F7A6C]">₹{adv.toLocaleString("en-IN")}</dd>
                   </div>
                   <div className={`rounded-xl py-1.5 ${bal > 0 ? "bg-red-50/80" : "bg-emerald-50/80"}`}>
-                    <dt className={`text-[11px] uppercase tracking-wider ${bal > 0 ? "text-red-600" : "text-[#0F7A6C]"}`}>Balance</dt>
+                    <dt className={`text-xs uppercase tracking-wider ${bal > 0 ? "text-red-600" : "text-[#0F7A6C]"}`}>Balance</dt>
                     <dd className={`text-xs font-bold ${bal > 0 ? "text-red-600" : "text-[#0F7A6C]"}`}>
                       {bal > 0 ? `₹${bal.toLocaleString("en-IN")}` : "Paid"}
                     </dd>
@@ -124,7 +124,7 @@ export default function RevenueTab({
                     <td className="py-3 px-3 text-[#0F7A6C] font-semibold">₹{adv.toLocaleString("en-IN")}</td>
                     <td className="py-3 px-3 text-red-600 font-bold">₹{bal > 0 ? bal.toLocaleString("en-IN") : "0"}</td>
                     <td className="py-3 px-3">
-                      <span className="capitalize px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#F8F3EC] ring-1 ring-[#D8C19A]">
+                      <span className="capitalize px-2 py-0.5 rounded-full text-xs font-bold bg-[#F8F3EC] ring-1 ring-[#D8C19A]">
                         {order.status}
                       </span>
                     </td>

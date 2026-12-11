@@ -155,7 +155,7 @@ export function MobileTabBar({
                 type="button"
                 onClick={() => onSelectTab(tab)}
                 aria-current={active ? "page" : undefined}
-                className={`relative w-full min-h-[52px] flex flex-col items-center justify-center gap-0.5 rounded-2xl text-[11px] font-bold tracking-wide transition-all duration-300 active:scale-95 ${
+                className={`relative w-full min-h-[52px] flex flex-col items-center justify-center gap-0.5 rounded-2xl text-xs font-bold tracking-wide transition-all duration-300 active:scale-95 ${
                   active
                     ? "bg-gradient-to-b from-[#7A2E40] to-[#521B27] text-white shadow-[0_6px_16px_-6px_rgba(107,38,56,0.7)] ring-1 ring-[#D8C19A]/50"
                     : "text-[#7E5C30]"
@@ -164,7 +164,7 @@ export function MobileTabBar({
                 <Icon className={`w-5 h-5 ${active ? "text-[#E9D3AC]" : ""}`} />
                 <span>{label}</span>
                 {tab === "orders" && ordersBadge > 0 && (
-                  <span className="absolute top-1 right-2 min-w-4 h-4 px-1 rounded-full bg-red-600 text-white text-[11px] leading-4 text-center ring-2 ring-white">
+                  <span className="absolute top-1 right-2 min-w-4 h-4 px-1 rounded-full bg-red-600 text-white text-xs leading-4 text-center ring-2 ring-white">
                     {ordersBadge}
                   </span>
                 )}

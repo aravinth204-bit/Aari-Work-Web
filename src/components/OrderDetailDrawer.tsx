@@ -115,10 +115,10 @@ export default function OrderDetailDrawer({
 
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded-full bg-gradient-to-r from-[#3A2025] to-[#5A2A35] text-[#E9D3AC] ring-1 ring-[#D8C19A]/40">
+                    <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-full bg-gradient-to-r from-[#3A2025] to-[#5A2A35] text-[#E9D3AC] ring-1 ring-[#D8C19A]/40">
                       ORD-#{order.id}
                     </span>
-                    <span className="text-[11px] text-[#7E5C30]">
+                    <span className="text-xs text-[#7E5C30]">
                       {new Date(order.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
                     </span>
                   </div>
@@ -195,7 +195,7 @@ export default function OrderDetailDrawer({
           {/* Status & Muhurtham Banner */}
           <div className="lux-card grid grid-cols-2 gap-3 p-4">
             <div>
-              <label htmlFor="ord-production-stage" className="text-[11px] text-[#7E5C30] uppercase font-bold tracking-wider block">
+              <label htmlFor="ord-production-stage" className="text-xs text-[#7E5C30] uppercase font-bold tracking-wider block">
                 Production Stage
               </label>
               {isEditing ? (
@@ -218,7 +218,7 @@ export default function OrderDetailDrawer({
             </div>
 
             <div>
-              <label htmlFor="ord-target-handover-date" className="text-[11px] text-red-700 uppercase font-bold tracking-wider block">
+              <label htmlFor="ord-target-handover-date" className="text-xs text-red-700 uppercase font-bold tracking-wider block">
                 Target Handover Date
               </label>
               {isEditing ? (
@@ -253,7 +253,7 @@ export default function OrderDetailDrawer({
 
             <div className="grid grid-cols-3 gap-2 text-center">
               <div className="p-2.5 rounded-xl bg-white/5 border border-white/10">
-                <label htmlFor="ord-total-amount" className="text-[11px] text-[#D8C19A] block">Total Amount</label>
+                <label htmlFor="ord-total-amount" className="text-xs text-[#D8C19A] block">Total Amount</label>
                 {isEditing ? (
                   <input id="ord-total-amount"
                     type="number"
@@ -269,7 +269,7 @@ export default function OrderDetailDrawer({
               </div>
 
               <div className="p-2.5 rounded-xl bg-white/5 border border-white/10">
-                <label htmlFor="ord-advance-received" className="text-[11px] text-[#D8C19A] block">Advance Received</label>
+                <label htmlFor="ord-advance-received" className="text-xs text-[#D8C19A] block">Advance Received</label>
                 {isEditing ? (
                   <input id="ord-advance-received"
                     type="number"
@@ -285,7 +285,7 @@ export default function OrderDetailDrawer({
               </div>
 
               <div className="p-2.5 rounded-xl bg-[#6B2638] border border-white/20">
-                <span className="text-[11px] text-[#D8C19A] block">Balance Due</span>
+                <span className="text-xs text-[#D8C19A] block">Balance Due</span>
                 <span className="font-serif-display text-base sm:text-lg font-bold text-[#D8C19A]">
                   ₹{balance.toLocaleString("en-IN")}
                 </span>
@@ -301,7 +301,7 @@ export default function OrderDetailDrawer({
 
             <div className="grid sm:grid-cols-2 gap-4 text-xs">
               <div>
-                <label htmlFor="ord-customer-name" className="text-[11px] font-semibold text-[#7E5C30] block">Customer Name</label>
+                <label htmlFor="ord-customer-name" className="text-xs font-semibold text-[#7E5C30] block">Customer Name</label>
                 {isEditing ? (
                   <input id="ord-customer-name"
                     type="text"
@@ -315,7 +315,7 @@ export default function OrderDetailDrawer({
               </div>
 
               <div>
-                <label htmlFor="ord-mobile-number" className="text-[11px] font-semibold text-[#7E5C30] block">Mobile Number</label>
+                <label htmlFor="ord-mobile-number" className="text-xs font-semibold text-[#7E5C30] block">Mobile Number</label>
                 {isEditing ? (
                   <input id="ord-mobile-number"
                     type="text"
@@ -335,7 +335,7 @@ export default function OrderDetailDrawer({
               </div>
 
               <div>
-                <label htmlFor="ord-city-location" className="text-[11px] font-semibold text-[#7E5C30] block">City / Location</label>
+                <label htmlFor="ord-city-location" className="text-xs font-semibold text-[#7E5C30] block">City / Location</label>
                 {isEditing ? (
                   <input id="ord-city-location"
                     type="text"
@@ -352,7 +352,7 @@ export default function OrderDetailDrawer({
               </div>
 
               <div>
-                <label htmlFor="ord-muhurtham-wedding-date" className="text-[11px] font-semibold text-[#7E5C30] block">Muhurtham / Wedding Date</label>
+                <label htmlFor="ord-muhurtham-wedding-date" className="text-xs font-semibold text-[#7E5C30] block">Muhurtham / Wedding Date</label>
                 {isEditing ? (
                   <input id="ord-muhurtham-wedding-date"
                     type="date"
@@ -378,7 +378,7 @@ export default function OrderDetailDrawer({
 
             <div className="text-xs space-y-3">
               <div>
-                <label htmlFor="ord-work-type" className="text-[11px] font-semibold text-[#7E5C30] block">Work Type</label>
+                <label htmlFor="ord-work-type" className="text-xs font-semibold text-[#7E5C30] block">Work Type</label>
                 {isEditing ? (
                   <select id="ord-work-type"
                     value={formData.workType}
@@ -401,7 +401,7 @@ export default function OrderDetailDrawer({
 
               {order.budget && (
                 <div>
-                  <span className="text-[11px] font-semibold text-[#7E5C30] block">Customer&apos;s budget (from website form)</span>
+                  <span className="text-xs font-semibold text-[#7E5C30] block">Customer&apos;s budget (from website form)</span>
                   <span className="mt-0.5 inline-block rounded-full bg-[#F8F3EC] px-3 py-1 text-sm font-bold text-[#7A5418] ring-1 ring-[#D8C19A]/50">
                     {order.budget}
                   </span>
@@ -409,7 +409,7 @@ export default function OrderDetailDrawer({
               )}
 
               <div>
-                <label htmlFor="ord-customer-special-instructions" className="text-[11px] font-semibold text-[#7E5C30] block">Customer Special Instructions</label>
+                <label htmlFor="ord-customer-special-instructions" className="text-xs font-semibold text-[#7E5C30] block">Customer Special Instructions</label>
                 {isEditing ? (
                   <textarea id="ord-customer-special-instructions"
                     rows={2}
@@ -425,7 +425,7 @@ export default function OrderDetailDrawer({
               </div>
 
               <div>
-                <label htmlFor="ord-artisan-internal-notes" className="text-[11px] font-semibold text-[#7E5C30] block">Artisan & Internal Notes</label>
+                <label htmlFor="ord-artisan-internal-notes" className="text-xs font-semibold text-[#7E5C30] block">Artisan & Internal Notes</label>
                 {isEditing ? (
                   <textarea id="ord-artisan-internal-notes"
                     rows={2}
@@ -447,14 +447,14 @@ export default function OrderDetailDrawer({
           <div className="lux-card p-4 space-y-3">
             <h4 className="text-xs font-bold uppercase tracking-wider text-[#7E5C30] flex items-center justify-between pb-2 border-b border-[#D8C19A]/20">
               <span className="flex items-center gap-1.5"><Scissors className="w-3.5 h-3.5 text-[#B08A57]" /> Tailoring Blouse Measurements</span>
-              <span className="text-[11px] text-[#7E5C30]/70 font-mono">Unit: Inches (”)</span>
+              <span className="text-xs text-[#7E5C30]/70 font-mono">Unit: Inches (”)</span>
             </h4>
 
             {isEditing ? (
               <div className="space-y-3">
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                   <div>
-                    <label htmlFor="ord-bust-chest" className="text-[11px] font-bold text-[#7E5C30] block mb-0.5">Bust / Chest</label>
+                    <label htmlFor="ord-bust-chest" className="text-xs font-bold text-[#7E5C30] block mb-0.5">Bust / Chest</label>
                     <input id="ord-bust-chest"
                       type="text"
                       value={structuredMeas.bust || ""}
@@ -464,7 +464,7 @@ export default function OrderDetailDrawer({
                     />
                   </div>
                   <div>
-                    <label htmlFor="ord-waist" className="text-[11px] font-bold text-[#7E5C30] block mb-0.5">Waist</label>
+                    <label htmlFor="ord-waist" className="text-xs font-bold text-[#7E5C30] block mb-0.5">Waist</label>
                     <input id="ord-waist"
                       type="text"
                       value={structuredMeas.waist || ""}
@@ -474,7 +474,7 @@ export default function OrderDetailDrawer({
                     />
                   </div>
                   <div>
-                    <label htmlFor="ord-blouse-length" className="text-[11px] font-bold text-[#7E5C30] block mb-0.5">Blouse Length</label>
+                    <label htmlFor="ord-blouse-length" className="text-xs font-bold text-[#7E5C30] block mb-0.5">Blouse Length</label>
                     <input id="ord-blouse-length"
                       type="text"
                       value={structuredMeas.blouseLength || ""}
@@ -484,7 +484,7 @@ export default function OrderDetailDrawer({
                     />
                   </div>
                   <div>
-                    <label htmlFor="ord-front-neck-deep" className="text-[11px] font-bold text-[#7E5C30] block mb-0.5">Front Neck Deep</label>
+                    <label htmlFor="ord-front-neck-deep" className="text-xs font-bold text-[#7E5C30] block mb-0.5">Front Neck Deep</label>
                     <input id="ord-front-neck-deep"
                       type="text"
                       value={structuredMeas.frontNeck || ""}
@@ -494,7 +494,7 @@ export default function OrderDetailDrawer({
                     />
                   </div>
                   <div>
-                    <label htmlFor="ord-back-neck-deep" className="text-[11px] font-bold text-[#7E5C30] block mb-0.5">Back Neck Deep</label>
+                    <label htmlFor="ord-back-neck-deep" className="text-xs font-bold text-[#7E5C30] block mb-0.5">Back Neck Deep</label>
                     <input id="ord-back-neck-deep"
                       type="text"
                       value={structuredMeas.backNeck || ""}
@@ -504,7 +504,7 @@ export default function OrderDetailDrawer({
                     />
                   </div>
                   <div>
-                    <label htmlFor="ord-sleeve-length" className="text-[11px] font-bold text-[#7E5C30] block mb-0.5">Sleeve Length</label>
+                    <label htmlFor="ord-sleeve-length" className="text-xs font-bold text-[#7E5C30] block mb-0.5">Sleeve Length</label>
                     <input id="ord-sleeve-length"
                       type="text"
                       value={structuredMeas.sleeveLength || ""}
@@ -514,7 +514,7 @@ export default function OrderDetailDrawer({
                     />
                   </div>
                   <div>
-                    <label htmlFor="ord-sleeve-round" className="text-[11px] font-bold text-[#7E5C30] block mb-0.5">Sleeve Round</label>
+                    <label htmlFor="ord-sleeve-round" className="text-xs font-bold text-[#7E5C30] block mb-0.5">Sleeve Round</label>
                     <input id="ord-sleeve-round"
                       type="text"
                       value={structuredMeas.sleeveRound || ""}
@@ -524,7 +524,7 @@ export default function OrderDetailDrawer({
                     />
                   </div>
                   <div>
-                    <label htmlFor="ord-shoulder" className="text-[11px] font-bold text-[#7E5C30] block mb-0.5">Shoulder</label>
+                    <label htmlFor="ord-shoulder" className="text-xs font-bold text-[#7E5C30] block mb-0.5">Shoulder</label>
                     <input id="ord-shoulder"
                       type="text"
                       value={structuredMeas.shoulder || ""}
@@ -534,7 +534,7 @@ export default function OrderDetailDrawer({
                     />
                   </div>
                   <div>
-                    <label htmlFor="ord-arm-hole" className="text-[11px] font-bold text-[#7E5C30] block mb-0.5">Arm Hole</label>
+                    <label htmlFor="ord-arm-hole" className="text-xs font-bold text-[#7E5C30] block mb-0.5">Arm Hole</label>
                     <input id="ord-arm-hole"
                       type="text"
                       value={structuredMeas.armHole || ""}
@@ -546,7 +546,7 @@ export default function OrderDetailDrawer({
                 </div>
 
                 <div>
-                  <label htmlFor="ord-custom-fitting-notes" className="text-[11px] font-bold text-[#7E5C30] block mb-0.5">Custom Fitting Notes</label>
+                  <label htmlFor="ord-custom-fitting-notes" className="text-xs font-bold text-[#7E5C30] block mb-0.5">Custom Fitting Notes</label>
                   <input id="ord-custom-fitting-notes"
                     type="text"
                     value={measureNotes}
@@ -560,45 +560,45 @@ export default function OrderDetailDrawer({
               <div className="space-y-2">
                 <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 text-center text-xs">
                   <div className="p-2 rounded-xl bg-[#F8F3EC]/50 border border-[#D8C19A]/40">
-                    <span className="text-[11px] text-[#7E5C30] block font-bold">Bust</span>
+                    <span className="text-xs text-[#7E5C30] block font-bold">Bust</span>
                     <span className="text-xs font-bold text-[#3A2025] font-mono">{structuredMeas.bust ? `${structuredMeas.bust}”` : "—"}</span>
                   </div>
                   <div className="p-2 rounded-xl bg-[#F8F3EC]/50 border border-[#D8C19A]/40">
-                    <span className="text-[11px] text-[#7E5C30] block font-bold">Waist</span>
+                    <span className="text-xs text-[#7E5C30] block font-bold">Waist</span>
                     <span className="text-xs font-bold text-[#3A2025] font-mono">{structuredMeas.waist ? `${structuredMeas.waist}”` : "—"}</span>
                   </div>
                   <div className="p-2 rounded-xl bg-[#F8F3EC]/50 border border-[#D8C19A]/40">
-                    <span className="text-[11px] text-[#7E5C30] block font-bold">Length</span>
+                    <span className="text-xs text-[#7E5C30] block font-bold">Length</span>
                     <span className="text-xs font-bold text-[#3A2025] font-mono">{structuredMeas.blouseLength ? `${structuredMeas.blouseLength}”` : "—"}</span>
                   </div>
                   <div className="p-2 rounded-xl bg-[#F8F3EC]/50 border border-[#D8C19A]/40">
-                    <span className="text-[11px] text-[#7E5C30] block font-bold">Front Neck</span>
+                    <span className="text-xs text-[#7E5C30] block font-bold">Front Neck</span>
                     <span className="text-xs font-bold text-[#3A2025] font-mono">{structuredMeas.frontNeck ? `${structuredMeas.frontNeck}”` : "—"}</span>
                   </div>
                   <div className="p-2 rounded-xl bg-[#F8F3EC]/50 border border-[#D8C19A]/40">
-                    <span className="text-[11px] text-[#7E5C30] block font-bold">Back Neck</span>
+                    <span className="text-xs text-[#7E5C30] block font-bold">Back Neck</span>
                     <span className="text-xs font-bold text-[#3A2025] font-mono">{structuredMeas.backNeck ? `${structuredMeas.backNeck}”` : "—"}</span>
                   </div>
                   <div className="p-2 rounded-xl bg-[#F8F3EC]/50 border border-[#D8C19A]/40">
-                    <span className="text-[11px] text-[#7E5C30] block font-bold">Sleeve Len</span>
+                    <span className="text-xs text-[#7E5C30] block font-bold">Sleeve Len</span>
                     <span className="text-xs font-bold text-[#3A2025] font-mono">{structuredMeas.sleeveLength ? `${structuredMeas.sleeveLength}”` : "—"}</span>
                   </div>
                   <div className="p-2 rounded-xl bg-[#F8F3EC]/50 border border-[#D8C19A]/40">
-                    <span className="text-[11px] text-[#7E5C30] block font-bold">Sleeve Rnd</span>
+                    <span className="text-xs text-[#7E5C30] block font-bold">Sleeve Rnd</span>
                     <span className="text-xs font-bold text-[#3A2025] font-mono">{structuredMeas.sleeveRound ? `${structuredMeas.sleeveRound}”` : "—"}</span>
                   </div>
                   <div className="p-2 rounded-xl bg-[#F8F3EC]/50 border border-[#D8C19A]/40">
-                    <span className="text-[11px] text-[#7E5C30] block font-bold">Shoulder</span>
+                    <span className="text-xs text-[#7E5C30] block font-bold">Shoulder</span>
                     <span className="text-xs font-bold text-[#3A2025] font-mono">{structuredMeas.shoulder ? `${structuredMeas.shoulder}”` : "—"}</span>
                   </div>
                   <div className="p-2 rounded-xl bg-[#F8F3EC]/50 border border-[#D8C19A]/40">
-                    <span className="text-[11px] text-[#7E5C30] block font-bold">Arm Hole</span>
+                    <span className="text-xs text-[#7E5C30] block font-bold">Arm Hole</span>
                     <span className="text-xs font-bold text-[#3A2025] font-mono">{structuredMeas.armHole ? `${structuredMeas.armHole}”` : "—"}</span>
                   </div>
                 </div>
 
                 {formData.measurements && (
-                  <p className="text-[11px] text-[#7E5C30] italic bg-[#F8F3EC]/40 p-2.5 rounded-xl border border-[#D8C19A]/30">
+                  <p className="text-xs text-[#7E5C30] italic bg-[#F8F3EC]/40 p-2.5 rounded-xl border border-[#D8C19A]/30">
                     {formData.measurements}
                   </p>
                 )}

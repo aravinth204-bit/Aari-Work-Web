@@ -310,7 +310,7 @@ export default function GalleryTab({
                     <UploadCloud className="w-6 h-6 text-[#B08A57]" />
                   </span>
                   <span className="text-xs font-bold text-[#6B2638]">Tap to choose photo</span>
-                  <span className="text-[11px] text-[#7E5C30] mt-0.5">JPEG, PNG, WebP up to 10MB</span>
+                  <span className="text-xs text-[#7E5C30] mt-0.5">JPEG, PNG, WebP up to 10MB</span>
                 </>
               )}
             </div>
@@ -425,7 +425,7 @@ export default function GalleryTab({
                 />
                 {/* Soft shade so the badges stay readable on bright photos */}
                 <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black/30" />
-                <span className="absolute top-2 left-2 sm:top-3 sm:left-3 max-w-[calc(100%-3.5rem)] truncate bg-[#3A2025]/80 backdrop-blur-xs text-white text-[11px] sm:text-[11px] font-bold px-2 sm:px-2.5 py-1 rounded-full">
+                <span className="absolute top-2 left-2 sm:top-3 sm:left-3 max-w-[calc(100%-4.25rem)] sm:max-w-[calc(100%-4.5rem)] line-clamp-2 leading-tight bg-[#3A2025]/80 backdrop-blur-xs text-white text-xs font-bold px-2 sm:px-2.5 py-1 rounded-lg">
                   {item.cat}
                 </span>
 
@@ -447,12 +447,12 @@ export default function GalleryTab({
                 </button>
 
                 {item.price && (
-                  <span className="absolute bottom-2 left-2 sm:bottom-3 sm:left-3 bg-[#0F7A6C] text-white text-[11px] sm:text-[11px] font-bold px-2 sm:px-2.5 py-0.5 rounded-full shadow-xs">
+                  <span className="absolute bottom-2 left-2 sm:bottom-3 sm:left-3 bg-[#0F7A6C] text-white text-xs font-bold px-2 sm:px-2.5 py-0.5 rounded-full shadow-xs">
                     {item.price}
                   </span>
                 )}
                 {isPinned && (
-                  <span className="absolute bottom-2 right-2 sm:bottom-3 sm:right-3 bg-gradient-to-r from-[#C9A46A] to-[#B08A57] text-white text-[11px] font-bold px-2 py-0.5 rounded-full shadow-[0_0_14px_rgba(216,193,154,0.8)] flex items-center gap-1">
+                  <span className="absolute bottom-2 right-2 sm:bottom-3 sm:right-3 bg-gradient-to-r from-[#C9A46A] to-[#B08A57] text-white text-xs font-bold px-2 py-0.5 rounded-full shadow-[0_0_14px_rgba(216,193,154,0.8)] flex items-center gap-1">
                     <Star aria-hidden="true" className="w-3 h-3 fill-white" /> Featured
                   </span>
                 )}
