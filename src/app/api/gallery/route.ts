@@ -55,9 +55,19 @@ function normalizeImageUrl(raw: string): string | null {
   return url.toString();
 }
 
-function databaseUnavailable() {
+/** Postgres "undefined_table": the database is up but migrations never ran. */
+function isMissingTable(err: unknown): boolean {
+  const e = err as { code?: string; cause?: { code?: string } } | null;
+  return e?.code === "42P01" || e?.cause?.code === "42P01";
+}
+
+function databaseUnavailable(err?: unknown) {
   return NextResponse.json(
-    { error: "Database is unreachable. Nothing was saved; please try again." },
+    {
+      error: isMissingTable(err)
+        ? "Database tables are missing, so nothing was saved. Run `npm run db:migrate` against the live database once."
+        : "Database is unreachable. Nothing was saved; please try again.",
+    },
     { status: 503 },
   );
 }
@@ -164,7 +174,7 @@ export async function POST(request: Request) {
         });
       } catch (dbErr) {
         console.error("Gallery DB insert failed:", dbErr);
-        if (!localFallbackEnabled) return databaseUnavailable();
+        if (!localFallbackEnabled) return databaseUnavailable(dbErr);
       }
     }
 
@@ -219,7 +229,7 @@ export async function PATCH(request: Request) {
           return NextResponse.json({ ok: true, id, pinned: body.pinned });
         } catch (err) {
           console.error("Gallery pin update failed:", err);
-          if (!localFallbackEnabled) return databaseUnavailable();
+          if (!localFallbackEnabled) return databaseUnavailable(err);
         }
       } else if (!localFallbackEnabled) {
         return databaseUnavailable();
@@ -262,7 +272,7 @@ export async function PATCH(request: Request) {
         }
       } catch (err) {
         console.error("Gallery DB update failed:", err);
-        if (!localFallbackEnabled) return databaseUnavailable();
+        if (!localFallbackEnabled) return databaseUnavailable(err);
       }
     }
 
@@ -317,7 +327,7 @@ export async function DELETE(request: Request) {
         }
       } catch (err) {
         console.error("Gallery DB delete failed:", err);
-        if (!localFallbackEnabled) return databaseUnavailable();
+        if (!localFallbackEnabled) return databaseUnavailable(err);
       }
     }
 
