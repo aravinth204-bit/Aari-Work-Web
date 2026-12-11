@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { Sparkles, Pencil, Trash2, UploadCloud, Pin, Star, Loader2, X } from "lucide-react";
+import { Sparkles, Pencil, Trash2, UploadCloud, Pin, Star, Loader2, X, TriangleAlert } from "lucide-react";
 import { useFocusTrap } from "@/lib/use-focus-trap";
 import { GALLERY_CATEGORIES, type GalleryItem } from "./types";
 import { notify, useOverlayHistory } from "./premium";
@@ -30,6 +30,20 @@ export default function GalleryTab({
   const [uploadingFile, setUploadingFile] = useState(false);
   const [addingImage, setAddingImage] = useState(false);
   const [galleryMsg, setGalleryMsg] = useState("");
+  const titleInputRef = useRef<HTMLInputElement>(null);
+  const publishButtonRef = useRef<HTMLButtonElement>(null);
+  // Uploaded to Cloudinary but not yet saved to the gallery: easy to mistake
+  // for "done", so it is flagged loudly and leaving the page asks first.
+  const unpublished = Boolean(newImage.imageUrl);
+
+  useEffect(() => {
+    if (!unpublished) return;
+    const warn = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [unpublished]);
   const [pinningId, setPinningId] = useState<string | null>(null);
 
   const [editingGalleryItem, setEditingGalleryItem] = useState<GalleryItem | null>(null);
@@ -104,9 +118,11 @@ export default function GalleryTab({
           setNewImage((prev) => ({
             ...prev,
             imageUrl: uploadData.secure_url,
-            title: prev.title || file.name.replace(/\.[^/.]+$/, "").replace(/[-_]/g, " "),
+            title: prev.title || readableTitleFromFile(file.name),
           }));
-          setGalleryMsg("Photo uploaded. Now tap 'Publish to Live Gallery'.");
+          setGalleryMsg("");
+          // Next step is the title; then Publish.
+          requestAnimationFrame(() => titleInputRef.current?.focus());
         }
       }
     } catch {
@@ -135,9 +151,11 @@ export default function GalleryTab({
       });
       if (expired(res)) return;
 
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setGalleryMsg(data.error || "Failed to publish photo.");
+        const message = data.error || "Failed to publish photo.";
+        setGalleryMsg(message);
+        notify(`Not published: ${message}`);
       } else {
         setGalleryMsg("");
         notify("Photo published to the live website.", "success");
@@ -146,6 +164,7 @@ export default function GalleryTab({
       }
     } catch {
       setGalleryMsg("Network error publishing image.");
+      notify("Not published: network error. Please try again.");
     } finally {
       setAddingImage(false);
     }
@@ -295,12 +314,32 @@ export default function GalleryTab({
                 </>
               )}
             </div>
+            {unpublished && !uploadingFile && (
+              <div role="status" className="mt-3 flex items-start gap-2.5 rounded-2xl bg-amber-50 ring-1 ring-amber-300 p-3 text-xs text-[#6B4410]">
+                <TriangleAlert aria-hidden="true" className="w-4 h-4 mt-0.5 shrink-0 text-amber-700" />
+                <div className="min-w-0">
+                  <p className="font-bold">Uploaded, but NOT on the website yet.</p>
+                  <p className="mt-0.5">Add a title, then tap <b>Publish to Live Gallery</b>.</p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      publishButtonRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+                      if (!newImage.title.trim()) titleInputRef.current?.focus();
+                    }}
+                    className="mt-2 min-h-11 px-3 rounded-xl bg-white ring-1 ring-amber-300 font-semibold text-[#6B4410]"
+                  >
+                    Go to Publish
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="space-y-4">
             <div>
               <label htmlFor="gallery-title" className="block text-xs font-bold text-[#3A2025] mb-1">Title</label>
               <input id="gallery-title"
+                ref={titleInputRef}
                 type="text"
                 value={newImage.title}
                 onChange={(e) => setNewImage({ ...newImage, title: e.target.value })}
@@ -348,9 +387,10 @@ export default function GalleryTab({
 
           <div className="sm:col-span-2 lg:col-span-3 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2">
             {galleryMsg && (
-              <p className="text-xs font-semibold text-[#6B2638]">{galleryMsg}</p>
+              <p role="alert" className="text-sm font-semibold text-red-700">{galleryMsg}</p>
             )}
             <button
+              ref={publishButtonRef}
               type="submit"
               disabled={addingImage || !newImage.imageUrl}
               className="sm:ml-auto btn-atelier-primary min-h-11 disabled:opacity-50"
@@ -579,4 +619,13 @@ export default function GalleryTab({
       )}
     </div>
   );
+}
+
+/** Uses the file name as a starting title only when it reads like words;
+ *  camera names such as "IMG_2041" or "1000374908" become an empty title. */
+function readableTitleFromFile(fileName: string): string {
+  const base = fileName.replace(/\.[^/.]+$/, "").replace(/[-_]+/g, " ").trim();
+  const letters = (base.match(/[a-z]/gi) || []).length;
+  const looksLikeCamera = /^(img|dsc|pxl|photo|image|screenshot|whatsapp image|wa)\b/i.test(base);
+  return letters >= 4 && !looksLikeCamera && letters >= base.replace(/\s/g, "").length / 2 ? base : "";
 }
