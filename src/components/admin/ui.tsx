@@ -10,7 +10,7 @@ export function StatusBadge({ status, size = "sm" }: { status: string; size?: "s
   return (
     <span
       className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border font-bold ${option.color} ${
-        size === "md" ? "px-3 py-1 text-xs" : "px-2.5 py-0.5 text-[11px]"
+        size === "md" ? "px-3 py-1 text-xs" : "px-2.5 py-0.5 text-xs"
       }`}
     >
       <Icon aria-hidden="true" className={size === "md" ? "w-3.5 h-3.5" : "w-3 h-3"} />
@@ -62,7 +62,7 @@ export function NavItem({
         <span>{label}</span>
       </span>
       {badge && (
-        <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold text-white ${badgeColor}`}>
+        <span className={`px-2 py-0.5 rounded-full text-xs font-bold text-white ${badgeColor}`}>
           {badge}
         </span>
       )}
@@ -92,7 +92,7 @@ export function MetricCard({
       className={`lux-card lux-tilt p-4 sm:p-5 flex flex-col justify-between min-w-0 ${alert ? "lux-card-alert" : ""} ${className}`}
     >
       <div className="flex items-start justify-between gap-2">
-        <span className="text-[11px] sm:text-xs font-semibold text-[#7E5C30] leading-snug">{title}</span>
+        <span className="text-xs sm:text-xs font-semibold text-[#7E5C30] leading-snug">{title}</span>
         <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-white to-[#F4E8D7] flex items-center justify-center text-[#7E5C30] shadow-[0_4px_10px_-4px_rgba(176,138,87,0.5),inset_0_1px_0_#fff] ring-1 ring-[#D8C19A]/50 shrink-0">
           {icon}
         </div>
@@ -101,7 +101,7 @@ export function MetricCard({
         <div className={`font-serif-display text-[1.6rem] leading-tight sm:text-3xl font-bold truncate ${highlight}`}>
           <AnimatedValue value={value} />
         </div>
-        <p className="mt-1 text-[11px] text-[#7E5C30] font-medium leading-snug">{subtitle}</p>
+        <p className="mt-1 text-xs text-[#7E5C30] font-medium leading-snug">{subtitle}</p>
       </div>
     </div>
   );

@@ -122,7 +122,7 @@ export default function OrdersTab({
       <div className="hidden md:block lux-card lux-rise overflow-hidden">
         <table className="w-full text-left text-xs border-collapse">
           <thead>
-            <tr className="bg-gradient-to-b from-[#FBF6EE] to-[#F4E8D7]/70 text-[#7E5C30] uppercase font-bold text-[11px] tracking-wider border-b border-[#D8C19A]/50">
+            <tr className="bg-gradient-to-b from-[#FBF6EE] to-[#F4E8D7]/70 text-[#7E5C30] uppercase font-bold text-xs tracking-wider border-b border-[#D8C19A]/50">
               <th className="py-3.5 px-4 font-semibold">Order Ref</th>
               <th className="py-3.5 px-4 font-semibold">Bride / Customer</th>
               <th className="py-3.5 px-4 font-semibold">Blouse Work</th>
@@ -162,7 +162,7 @@ export default function OrdersTab({
                     <span className="font-bold text-[#3A2025] block group-hover:text-[#6B2638] transition-colors text-sm">
                       {order.name}
                     </span>
-                    <span className="text-[11px] text-[#7E5C30] font-mono">
+                    <span className="text-xs text-[#7E5C30] font-mono">
                       {order.mobile}
                     </span>
                   </td>
@@ -171,12 +171,12 @@ export default function OrdersTab({
                       {order.workType}
                     </span>
                     {order.city && (
-                      <span className="text-[11px] text-[#7E5C30] block">
+                      <span className="text-xs text-[#7E5C30] block">
                         {order.city}
                       </span>
                     )}
                     {order.budget && (
-                      <span className="text-[11px] font-semibold text-[#7A5418] block">
+                      <span className="text-xs font-semibold text-[#7A5418] block">
                         Budget: {order.budget}
                       </span>
                     )}
@@ -207,7 +207,7 @@ export default function OrdersTab({
                     <div className="font-bold text-[#3A2025] text-sm">
                       ₹{totalAmt.toLocaleString("en-IN")}
                     </div>
-                    <div className="text-[11px] font-medium text-[#7E5C30]">
+                    <div className="text-xs font-medium text-[#7E5C30]">
                       {balAmt > 0 ? (
                         <span className="text-amber-700">₹{balAmt.toLocaleString("en-IN")} due</span>
                       ) : (
@@ -268,7 +268,7 @@ export default function OrdersTab({
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <span className="text-[11px] font-mono text-[#7E5C30] font-bold">
+                  <span className="text-xs font-mono text-[#7E5C30] font-bold">
                     ORD-#{order.id}
                   </span>
                   <h4 className="font-serif-display text-base font-bold text-[#3A2025] truncate">

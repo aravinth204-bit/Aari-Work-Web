@@ -90,7 +90,7 @@ export default function AdminSidebar({
                 <h2 className="font-serif-display text-lg font-bold tracking-tight text-white">
                   Tales by Threads
                 </h2>
-                <span className="text-[11px] text-[#D8C19A] tracking-widest uppercase font-semibold">
+                <span className="text-xs text-[#D8C19A] tracking-widest uppercase font-semibold">
                   Atelier Control
                 </span>
               </div>

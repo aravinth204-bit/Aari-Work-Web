@@ -346,7 +346,7 @@ export default function AdminPage() {
                 <span className="sm:hidden">{TAB_SHORT_TITLES[activeTab]}</span>
                 <span className="hidden sm:inline">{TAB_TITLES[activeTab]}</span>
               </h1>
-              <p className="text-[11px] text-[#7E5C30] font-medium hidden sm:block">
+              <p className="text-xs text-[#7E5C30] font-medium hidden sm:block">
                 {activeTab === "customers"
                   ? `Total ${customerProfiles.length} clients registered • ${metrics.repeatCount} returning customers`
                   : "Gobichettipalayam Studio • Handcrafted Bridal Management"}

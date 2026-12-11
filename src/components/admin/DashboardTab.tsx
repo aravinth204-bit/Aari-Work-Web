@@ -124,7 +124,7 @@ export default function DashboardTab({
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 min-w-0">
                       <span
-                        className={`shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-full ${
+                        className={`shrink-0 text-xs font-bold px-2 py-0.5 rounded-full ${
                           isToday ? "bg-red-600 text-white" : "bg-amber-100 text-[#7A4A12] ring-1 ring-amber-300"
                         }`}
                       >
@@ -256,7 +256,7 @@ export default function DashboardTab({
                         <h4 className="text-sm font-bold text-[#3A2025] flex items-center gap-2 min-w-0">
                           <span className="truncate">{order.name}</span>
                           {isToday && (
-                            <span className="shrink-0 text-[11px] bg-red-600 text-white px-2 py-0.5 rounded-full font-bold animate-pulse">
+                            <span className="shrink-0 text-xs bg-red-600 text-white px-2 py-0.5 rounded-full font-bold animate-pulse">
                               DUE TODAY
                             </span>
                           )}
@@ -269,7 +269,7 @@ export default function DashboardTab({
 
                     <div className="flex items-center justify-between sm:justify-end gap-3 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#D8C19A]/20">
                       <div className="text-left sm:text-right">
-                        <span className="text-[11px] uppercase font-bold text-[#7E5C30] block">
+                        <span className="text-xs uppercase font-bold text-[#7E5C30] block">
                           Delivery Date
                         </span>
                         <span className="text-xs font-mono font-bold text-[#3A2025]">

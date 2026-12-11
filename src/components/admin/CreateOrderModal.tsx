@@ -181,7 +181,7 @@ export default function CreateOrderModal({
                 className="lux-input px-3.5 py-2.5 font-mono"
               />
               {!autoFill && (
-                <p id="new-order-mobile-hint" className="mt-1 text-[11px] text-[#7E5C30]">
+                <p id="new-order-mobile-hint" className="mt-1 text-xs text-[#7E5C30]">
                   Returning bride? Her name and measurements fill in from her number.
                 </p>
               )}

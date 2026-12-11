@@ -106,7 +106,7 @@ export default function CustomersTab({
                           <div className="font-bold text-[#3A2025] hover:text-[#6B2638] transition-colors">
                             {client.name}
                           </div>
-                          <div className="text-[11px] text-[#7E5C30]">
+                          <div className="text-xs text-[#7E5C30]">
                             Last: {client.orders[0]?.workType || "Bridal Wear"}
                           </div>
                         </div>
@@ -131,11 +131,11 @@ export default function CustomersTab({
                     </td>
                     <td className="py-3.5 px-3">
                       {client.isRepeat ? (
-                        <span className="inline-flex items-center gap-1 text-[11px] bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded-full border border-amber-300">
+                        <span className="inline-flex items-center gap-1 text-xs bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded-full border border-amber-300">
                           <Crown className="w-3 h-3 text-[#B08A57]" /> Repeat Bride
                         </span>
                       ) : (
-                        <span className="text-[11px] text-[#7E5C30] bg-[#F8F3EC] px-2 py-0.5 rounded-full border border-[#D8C19A]/50 font-medium">
+                        <span className="text-xs text-[#7E5C30] bg-[#F8F3EC] px-2 py-0.5 rounded-full border border-[#D8C19A]/50 font-medium">
                           Royal Bride
                         </span>
                       )}
@@ -201,15 +201,15 @@ export default function CustomersTab({
 
               <div className="mt-3.5 p-3 rounded-2xl bg-[#FBF6EE] ring-1 ring-[#D8C19A]/40 grid grid-cols-2 gap-2 text-xs">
                 <div>
-                  <div className="text-[11px] text-[#7E5C30] uppercase">Orders</div>
+                  <div className="text-xs text-[#7E5C30] uppercase">Orders</div>
                   <div className="font-bold text-[#3A2025]">{client.orders.length} orders</div>
                 </div>
                 <div>
-                  <div className="text-[11px] text-[#7E5C30] uppercase">Lifetime Spent</div>
+                  <div className="text-xs text-[#7E5C30] uppercase">Lifetime Spent</div>
                   <div className="font-bold text-[#0F7A6C]">₹{totalSpent.toLocaleString("en-IN")}</div>
                 </div>
                 <div className="col-span-2 pt-1 border-t border-[#D8C19A]/20 flex justify-between items-center">
-                  <span className="text-[11px] text-[#7E5C30]">Balance Due:</span>
+                  <span className="text-xs text-[#7E5C30]">Balance Due:</span>
                   <span className="font-bold">
                     {balanceDue > 0 ? (
                       <span className="text-red-600">₹{balanceDue.toLocaleString("en-IN")}</span>
