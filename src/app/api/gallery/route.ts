@@ -96,7 +96,16 @@ export async function GET() {
     try {
       const [dbRows, pins] = await Promise.all([
         db.select().from(galleryImages).orderBy(desc(galleryImages.createdAt)),
-        db.select().from(galleryPins).orderBy(desc(galleryPins.pinnedAt)),
+        // Pins are optional: if their table is missing or broken, still show
+        // every photo (unpinned) instead of hiding all uploaded work.
+        db
+          .select()
+          .from(galleryPins)
+          .orderBy(desc(galleryPins.pinnedAt))
+          .catch((err) => {
+            console.error("Gallery pins unavailable, showing photos without pins:", err);
+            return [];
+          }),
       ]);
       const formattedDbItems = dbRows.map((r) => ({
         id: `db-${r.id}`,
