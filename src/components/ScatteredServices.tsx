@@ -5,11 +5,12 @@ import ServiceIcon from "@/components/ServiceIcon";
 import { services } from "@/lib/site";
 import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
 
-// Initial scattered positions & rotations for Desktop
+// Initial scattered positions & rotations for Desktop. The top row keeps y near 0
+// so the tilted cards never cover the section heading.
 const SCATTER_PRESETS = [
-  { x: -55, y: -45, rot: -14, scale: 0.92 }, // Card 1 (Top-Left scatter)
-  { x: 10, y: -65, rot: 11, scale: 0.94 },   // Card 2 (Top-Center scatter)
-  { x: 60, y: -40, rot: -9, scale: 0.91 },   // Card 3 (Top-Right scatter)
+  { x: -55, y: 0, rot: -14, scale: 0.92 },   // Card 1 (Top-Left scatter)
+  { x: 10, y: -10, rot: 11, scale: 0.94 },   // Card 2 (Top-Center scatter)
+  { x: 60, y: 0, rot: -9, scale: 0.91 },     // Card 3 (Top-Right scatter)
   { x: -65, y: 50, rot: 13, scale: 0.93 },   // Card 4 (Bottom-Left scatter)
   { x: -5, y: 70, rot: -12, scale: 0.95 },   // Card 5 (Bottom-Center scatter)
   { x: 58, y: 55, rot: 15, scale: 0.9 },     // Card 6 (Bottom-Right scatter)

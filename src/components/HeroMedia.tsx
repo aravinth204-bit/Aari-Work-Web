@@ -11,7 +11,7 @@ type NetworkInformation = {
 /**
  * Poster-first hero media. The optimized image is the LCP element; the video
  * is fetched and played after the page settles, and is skipped entirely for
- * reduced-motion or data-saver visitors.
+ * reduced-motion or data-saver visitors. It only runs while it is on screen.
  */
 export default function HeroMedia() {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -34,18 +34,14 @@ export default function HeroMedia() {
       ? "/videos/hero_background_mobile-opt.mp4"
       : "/videos/hero_background-opt.mp4";
 
-    let cancelled = false;
+    let onScreen = false;
 
     const play = () => {
-      if (cancelled || document.visibilityState !== "visible") return;
+      if (!onScreen || document.visibilityState !== "visible") return;
       video.play().catch(() => {
         // Autoplay can be blocked on some low-power settings. Poster stays visible.
       });
     };
-
-    // Attempt playback immediately and after brief layout settle
-    play();
-    const timer = window.setTimeout(play, 500);
 
     const onVisibility = () => {
       if (document.visibilityState === "visible") play();
@@ -53,9 +49,17 @@ export default function HeroMedia() {
 
     document.addEventListener("visibilitychange", onVisibility);
 
+    // Fires once on observe, which starts the video. After that it saves battery:
+    // pause once the hero is scrolled away, resume on return.
+    const observer = new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+      if (onScreen) play();
+      else video.pause();
+    });
+    observer.observe(video);
+
     return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
+      observer.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
     };
   }, []);
@@ -68,7 +72,7 @@ export default function HeroMedia() {
         fill
         priority
         fetchPriority="high"
-        sizes="(max-width: 768px) 90vw, 520px"
+        sizes="(max-width: 639px) 200px, (max-width: 767px) 340px, 520px"
         className="object-cover"
       />
 
@@ -87,7 +91,7 @@ export default function HeroMedia() {
 
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#3A2025]/55 via-transparent to-transparent" />
 
-      <p className="absolute inset-x-0 bottom-9 text-center text-xs tracking-[0.18em] text-[#F8F3EC]/90">
+      <p className="absolute inset-x-0 bottom-14 text-center text-xs tracking-[0.04em] sm:bottom-9 sm:tracking-[0.18em] text-[#F8F3EC]/90">
         Gold zari · Kundan · Bead
       </p>
     </>

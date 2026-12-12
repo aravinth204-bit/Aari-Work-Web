@@ -39,6 +39,12 @@ html {
   scroll-behavior: smooth;
 }
 
+/* In-page link targets take focus for keyboard users (SmoothScrollProvider);
+   a ring around a whole section would only be noise. */
+:is(section, footer)[tabindex="-1"]:focus {
+  outline: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

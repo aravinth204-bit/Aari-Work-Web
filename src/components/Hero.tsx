@@ -69,7 +69,7 @@ export default function HeroHoopPortal() {
         aria-hidden="true"
       />
 
-      <div className="mx-auto grid min-h-[100dvh] max-w-6xl items-center gap-10 px-4 pb-16 pt-24 md:grid-cols-[1.05fr_0.95fr] md:gap-8 md:pb-20 md:pt-24 relative z-10">
+      <div className="mx-auto grid min-h-[100dvh] max-w-6xl items-center gap-8 px-4 pb-16 pt-20 md:grid-cols-[1.05fr_0.95fr] md:gap-8 md:pb-20 md:pt-24 relative z-10">
         
         {/* Copy Column: Transitions softly on scroll */}
         <div
@@ -102,7 +102,7 @@ export default function HeroHoopPortal() {
 
           {/* Subheading */}
           <p
-            className="motion-fade-rise mt-6 max-w-md text-base leading-relaxed text-[#3A2025]/85 font-normal"
+            className="motion-fade-rise mt-4 max-w-md md:mt-6 text-base leading-relaxed text-[#3A2025]/85 font-normal"
             style={{ "--delay": "420ms" } as React.CSSProperties}
           >
             {`Bridal and party-wear blouses in gold zari, kundan and bead, hand-worked by ${site.owner} and her team, with a fitting trial before delivery.`}
@@ -110,7 +110,7 @@ export default function HeroHoopPortal() {
 
           {/* CTA Actions */}
           <div
-            className="motion-fade-rise mt-8 flex flex-wrap items-center gap-3.5"
+            className="motion-fade-rise mt-6 flex flex-wrap items-center gap-3 md:mt-8 md:gap-3.5"
             style={{ "--delay": "600ms" } as React.CSSProperties}
           >
             <a
@@ -137,7 +137,7 @@ export default function HeroHoopPortal() {
           >
             {proof.map((item) => (
               <div key={item.label} className="space-y-0.5">
-                <dt className="text-xs font-medium uppercase tracking-wider text-[#3A2025]/60">
+                <dt className="text-xs font-medium uppercase tracking-wider text-[#3A2025]/75">
                   {item.label}
                 </dt>
                 <dd className="font-serif-display text-2xl font-bold text-[#3A2025]">
@@ -151,7 +151,7 @@ export default function HeroHoopPortal() {
         {/* Option 2: The Aari Hoop Portal (Expands & morphs into the gallery window on scroll) */}
         <div className="relative order-first flex items-center justify-center pt-4 md:order-none md:pt-0">
           <div
-            className="motion-settle-zoom relative mx-auto aspect-square w-full max-w-[240px] sm:max-w-[340px] md:max-w-[520px] will-change-transform"
+            className="motion-settle-zoom relative mx-auto aspect-square w-full max-w-[200px] sm:max-w-[340px] md:max-w-[520px] will-change-transform"
             style={{
               transform: `scale(${hoopScale}) translateY(${scrollProgress * 30}px)`,
               transition: "transform 80ms ease-out",
