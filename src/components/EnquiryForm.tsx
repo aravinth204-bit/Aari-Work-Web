@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { site, workTypes } from "@/lib/site";
 import { trackEvent } from "@/lib/analytics";
+import { isoDate } from "@/lib/date";
+import { useMounted } from "@/lib/use-mounted";
 
 /** 10-digit Indian mobile, optionally with +91 / 91 / 0 and any spacing. */
 function isValidMobile(value: string): boolean {
@@ -33,6 +35,10 @@ export default function EnquiryForm() {
   const [error, setError] = useState("");
   // Shown under the mobile field itself, not only above the button.
   const [mobileError, setMobileError] = useState("");
+
+  // Only after mount: the page is prerendered, so a date worked out on the
+  // server would be the build date.
+  const mounted = useMounted();
 
   const set = (k: string, v: string) => setForm((f) => ({ ...f, [k]: v }));
 
@@ -104,7 +110,7 @@ export default function EnquiryForm() {
   }
 
   const input =
-    "w-full rounded-xl border border-[#D8C19A] bg-[#FFFFFF] text-[#3A2025] placeholder:text-[#3A2025]/55 px-4 py-3 text-base outline-none focus:border-[#6B2638] focus:ring-2 focus:ring-[#B08A57]/25 transition";
+    "w-full rounded-xl border border-[#A08050] bg-[#FFFFFF] text-[#3A2025] placeholder:text-[#3A2025]/70 px-4 py-3 text-base outline-none focus:border-[#6B2638] focus:ring-2 focus:ring-[#B08A57]/25 transition";
 
   return (
     <form onSubmit={submit} className="rounded-3xl bg-[#FFFFFF] p-6 md:p-8 ring-1 ring-[#D8C19A] shadow-lg space-y-4">
@@ -164,7 +170,7 @@ export default function EnquiryForm() {
         </div>
         <div>
           <label htmlFor="enquiry-date" className="text-xs font-medium text-[#3A2025]/80">Function Date</label>
-          <input id="enquiry-date" name="functionDate" type="date" className={input} value={form.functionDate} onChange={(e) => set("functionDate", e.target.value)} />
+          <input id="enquiry-date" name="functionDate" type="date" min={mounted ? isoDate(new Date()) : undefined} className={input} value={form.functionDate} onChange={(e) => set("functionDate", e.target.value)} />
         </div>
       </div>
 

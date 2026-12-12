@@ -1,15 +1,7 @@
 import type { AdminMetrics, CustomerProfile, EnquiryRecord, GalleryItem } from "./types";
 import { notify } from "./premium";
+import { isoDate } from "@/lib/date";
 import { formatMeasurementsToText, parseMeasurements } from "@/lib/measurements";
-
-/** YYYY-MM-DD in the phone's own time zone (toISOString would give the UTC
- *  date, which is still "yesterday" in India before 5:30 am). */
-export function isoDate(date: Date): string {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, "0");
-  const d = String(date.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
-}
 
 /** Last 10 digits of a phone number, used to recognise the same customer. */
 export function mobileKey(mobile: string): string {

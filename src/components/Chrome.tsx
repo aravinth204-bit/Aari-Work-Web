@@ -30,7 +30,7 @@ export function Header() {
       setSolid(window.scrollY > 30);
 
       // Active section = the last section (in page order) whose top has passed
-      // just under the header. <main id="home"> wraps the whole page, so it is
+      // just under the header. <main id="home"> wraps these sections, so it is
       // only the fallback, not a candidate.
       let current = "#home";
       for (const id of SECTION_IDS) {

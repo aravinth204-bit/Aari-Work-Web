@@ -34,9 +34,9 @@ import {
   buildCustomerProfiles,
   computeMetrics,
   generateWhatsAppMessage,
-  isoDate,
   tomorrowIso,
 } from "@/components/admin/utils";
+import { isoDate } from "@/lib/date";
 
 type SessionState = "checking" | "loggedOut" | "loggedIn";
 
@@ -383,7 +383,7 @@ export default function AdminPage() {
         )}
 
         {/* Bottom padding on phones keeps the last card clear of the tab bar */}
-        <main className="px-4 pt-4 pb-28 sm:px-8 sm:pt-8 md:pb-10 flex-1">
+        <main id="home" tabIndex={-1} className="focus:outline-none px-4 pt-4 pb-28 sm:px-8 sm:pt-8 md:pb-10 flex-1">
           {initialLoading && enquiries.length === 0 && activeTab !== "gallery" && <AdminSkeleton />}
 
           {!initialLoading && activeTab === "dashboard" && (

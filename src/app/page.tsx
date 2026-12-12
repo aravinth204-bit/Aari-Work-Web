@@ -21,10 +21,12 @@ const footerLinks = [
 
 export default function Home() {
   return (
-    <main id="home" tabIndex={-1} className="focus:outline-none">
+    <>
       <Header />
       <FloatingActions />
 
+      {/* Header and footer stay outside <main> so "Skip to content" skips the menu. */}
+      <main id="home" tabIndex={-1} className="focus:outline-none">
       <Hero />
 
       {/* RECENT WORKS (GALLERY) */}
@@ -145,6 +147,8 @@ export default function Home() {
         </Reveal>
       </Section>
 
+      </main>
+
       {/* CONTACT / FOOTER */}
       <footer id="contact" className="relative footer-shine bg-[#3A2025] text-[#F8F3EC]/90 border-t border-[#B08A57]/30 overflow-hidden">
         {/* Ambient Gold Glow & Shimmer Header */}
@@ -238,7 +242,7 @@ export default function Home() {
           © {new Date().getFullYear()} {site.name} by {site.owner}. All rights reserved.
         </div>
       </footer>
-    </main>
+    </>
   );
 }
 

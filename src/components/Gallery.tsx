@@ -213,7 +213,7 @@ export default function Gallery() {
             className="cta-shimmer group relative inline-flex items-center gap-2 rounded-full bg-[#6B2638] px-8 py-3.5 text-sm font-semibold text-white shadow-md hover:bg-[#541D2B] hover:shadow-lg active:scale-95 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B2638] focus-visible:ring-offset-2"
           >
             <span>Explore more designs</span>
-            <span className="rounded-full bg-white/20 px-2 py-0.5 text-xs text-[#D8C19A]">
+            <span className="rounded-full bg-white/20 px-2 py-0.5 text-xs text-white">
               +{filteredItems.length - visibleCount} More
             </span>
           </button>

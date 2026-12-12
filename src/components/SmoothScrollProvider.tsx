@@ -55,6 +55,12 @@ export default function SmoothScrollProvider({
             duration: 1.4,
             easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
           });
+          // preventDefault also cancels the browser's own focus move. Restore it
+          // for keyboard users (detail 0), so the next Tab continues from the target.
+          if (e.detail === 0) {
+            element.setAttribute("tabindex", "-1");
+            (element as HTMLElement).focus({ preventScroll: true });
+          }
         }
       }
     };
