@@ -72,7 +72,7 @@ export const metadata: Metadata = {
       { url: "/icon.png", type: "image/png", sizes: "192x192" },
     ],
     shortcut: "/favicon.ico",
-    apple: "/icon.png",
+    apple: "/app-icon-192.png",
   },
   openGraph: {
     type: "website",
@@ -161,7 +161,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en-IN" className={playfair.variable}>
       <head>
         <link rel="icon" href="/favicon.ico" sizes="any" />
-        <link rel="apple-touch-icon" href="/icon.png" />
         <noscript>
           <style>{`
             .reveal { opacity: 1 !important; transform: none !important; }

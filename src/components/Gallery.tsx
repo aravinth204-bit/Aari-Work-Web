@@ -1,14 +1,15 @@
 "use client";
 
 import Image from "next/image";
-import { Expand, MessageCircle } from "lucide-react";
-import { useState, useEffect, useCallback, useRef } from "react";
+import { ChevronLeft, ChevronRight, Expand, MessageCircle } from "lucide-react";
+import { useState, useEffect, useCallback, useLayoutEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { gallery as defaultGallery, galleryCategories, GalleryItem, site } from "@/lib/site";
 import Reveal from "@/components/Reveal";
 import { useMounted } from "@/lib/use-mounted";
 import { useFocusTrap } from "@/lib/use-focus-trap";
 import { useBackToClose } from "@/lib/use-back-to-close";
+import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
 import { lockScroll, unlockScroll } from "@/lib/scroll-lock";
 import TiltSpotlightCard from "@/components/TiltSpotlightCard";
 
@@ -32,6 +33,9 @@ export default function Gallery() {
   const [zoomScale, setZoomScale] = useState(1);
   const mounted = useMounted();
   const dialogRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const openedAt = useRef(0);
+  const reducedMotion = usePrefersReducedMotion();
 
   // Fetch dynamic gallery items from database / API
   useEffect(() => {
@@ -75,6 +79,7 @@ export default function Gallery() {
   }, []);
 
   const openLightbox = (index: number) => {
+    openedAt.current = index;
     setSelectedIndex(index);
     setZoomScale(1);
   };
@@ -90,31 +95,50 @@ export default function Gallery() {
     return unlockScroll;
   }, [lightboxOpen]);
 
-  // Keyboard controls for lightbox navigation
+  // The lightbox photos sit side by side in a scroll-snap track, so swiping is the
+  // phone's own scrolling. Start on the photo that was tapped.
+  useLayoutEffect(() => {
+    const track = trackRef.current;
+    if (lightboxOpen && track) track.scrollLeft = openedAt.current * track.clientWidth;
+  }, [lightboxOpen]);
+
+  // The scroll position decides which photo is current (swipe, buttons and keys alike).
+  const syncToScroll = () => {
+    const track = trackRef.current;
+    if (!track) return;
+    const index = Math.round(track.scrollLeft / track.clientWidth);
+    if (index === selectedIndex) return;
+    setSelectedIndex(index);
+    setZoomScale(1);
+  };
+
+  const photoCount = filteredItems.length;
+  const step = useCallback(
+    (direction: 1 | -1) => {
+      const track = trackRef.current;
+      if (!track) return;
+      const from = Math.round(track.scrollLeft / track.clientWidth);
+      const to = (from + direction + photoCount) % photoCount;
+      // Going round from the last photo to the first jumps instead of flying past them all.
+      const smooth = !reducedMotion && Math.abs(to - from) === 1;
+      track.scrollTo({ left: to * track.clientWidth, behavior: smooth ? "smooth" : "instant" });
+    },
+    [photoCount, reducedMotion],
+  );
+
+  // Arrow keys in the lightbox (Escape is handled by useFocusTrap)
   useEffect(() => {
-    if (selectedIndex === null) return;
-
+    if (!lightboxOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closeLightbox();
-      if (e.key === "ArrowRight") {
-        setSelectedIndex((prev) =>
-          prev !== null ? (prev + 1) % displayedItems.length : null
-        );
-        setZoomScale(1);
-      }
-      if (e.key === "ArrowLeft") {
-        setSelectedIndex((prev) =>
-          prev !== null ? (prev - 1 + displayedItems.length) % displayedItems.length : null
-        );
-        setZoomScale(1);
-      }
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      e.preventDefault();
+      step(e.key === "ArrowRight" ? 1 : -1);
     };
-
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [selectedIndex, displayedItems.length, closeLightbox]);
+  }, [lightboxOpen, step]);
 
-  const activeItem = selectedIndex !== null ? displayedItems[selectedIndex] : null;
+  const activeItem = selectedIndex !== null ? filteredItems[selectedIndex] : null;
 
   return (
     <div>
@@ -233,9 +257,9 @@ export default function Gallery() {
         >
           {/* Top Bar with Title & Close Action */}
           <div className="flex items-center justify-between text-white z-20">
-            <div>
+            <div aria-live="polite">
               <span className="text-xs uppercase tracking-widest text-[#D8C19A] font-medium">
-                {activeItem.cat} • {selectedIndex + 1} of {displayedItems.length}
+                {activeItem.cat} • {selectedIndex + 1} of {photoCount}
               </span>
               <h2 className="font-serif-display text-lg sm:text-2xl font-semibold mt-0.5">
                 {activeItem.title}
@@ -263,21 +287,60 @@ export default function Gallery() {
             </div>
           </div>
 
-          {/* Central Image View with Smooth Scale Zoom */}
-          <div className="relative flex-1 flex items-center justify-center my-4 overflow-hidden">
+          {/* Photos: swipe, arrow buttons or arrow keys; tap to zoom */}
+          <div className="relative flex-1 min-h-0 my-4">
             <div
-              className="relative w-full h-full max-h-[75vh] max-w-4xl transition-transform duration-300 ease-out cursor-zoom-in"
-              onClick={() => setZoomScale((prev) => (prev === 1 ? 1.7 : 1))}
-              style={{ transform: `scale(${zoomScale})` }}
+              ref={trackRef}
+              onScroll={syncToScroll}
+              tabIndex={-1}
+              className="flex h-full overflow-x-auto overflow-y-hidden snap-x snap-mandatory overscroll-x-contain lux-scroll-x focus:outline-none"
             >
-              <Image
-                src={activeItem.src}
-                alt={activeItem.title}
-                fill
-                priority
-                className="object-contain drop-shadow-2xl select-none"
-              />
+              {filteredItems.map((g, i) => (
+                <div
+                  key={`${g.id || g.src}-${i}`}
+                  aria-hidden={i !== selectedIndex}
+                  className="relative flex h-full w-full shrink-0 snap-center snap-always items-center justify-center overflow-hidden"
+                >
+                  <div
+                    className={`relative h-full max-h-[75vh] w-full max-w-4xl transition-transform duration-300 ease-out ${
+                      zoomScale === 1 ? "cursor-zoom-in" : "cursor-zoom-out"
+                    }`}
+                    onClick={() => setZoomScale((prev) => (prev === 1 ? 1.7 : 1))}
+                    style={{ transform: i === selectedIndex ? `scale(${zoomScale})` : undefined }}
+                  >
+                    <Image
+                      src={g.src}
+                      alt={g.title}
+                      fill
+                      sizes="(max-width: 896px) 100vw, 896px"
+                      // Neighbours load early so a swipe never lands on an empty slide.
+                      loading={Math.abs(i - selectedIndex) <= 1 ? "eager" : "lazy"}
+                      className="object-contain drop-shadow-2xl select-none"
+                    />
+                  </div>
+                </div>
+              ))}
             </div>
+            {photoCount > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => step(-1)}
+                  aria-label="Previous photo"
+                  className="absolute left-0 top-1/2 -translate-y-1/2 grid h-11 w-11 place-items-center rounded-full bg-[#221013]/70 text-white ring-1 ring-white/50 transition-colors hover:bg-[#221013] touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D8C19A]"
+                >
+                  <ChevronLeft aria-hidden="true" className="h-6 w-6" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => step(1)}
+                  aria-label="Next photo"
+                  className="absolute right-0 top-1/2 -translate-y-1/2 grid h-11 w-11 place-items-center rounded-full bg-[#221013]/70 text-white ring-1 ring-white/50 transition-colors hover:bg-[#221013] touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D8C19A]"
+                >
+                  <ChevronRight aria-hidden="true" className="h-6 w-6" />
+                </button>
+              </>
+            )}
           </div>
 
           {/* Bottom Bar: Caption & Quick Inquiry Call-to-Action */}
